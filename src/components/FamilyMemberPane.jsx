@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { AlertCircle, Check, X } from 'lucide-react';
 import { createPatient } from '@/lib/api';
 import styles from '@/app/(desk)/booking/booking.module.css';
 
@@ -117,9 +118,7 @@ export default function FamilyMemberPane({
             aria-label="Close supporting pane"
             className={styles.iconButton}
           >
-            <span className={`${styles.icon} ${styles.iconMd}`} aria-hidden="true">
-              close
-            </span>
+            <X size={20} aria-hidden="true" />
           </button>
         </header>
 
@@ -179,12 +178,7 @@ export default function FamilyMemberPane({
                       } ${idx < GENDERS.length - 1 ? styles.segmentDivider : ''}`}
                     >
                       {active ? (
-                        <span
-                          className={`${styles.icon} ${styles.segmentCheck}`}
-                          aria-hidden="true"
-                        >
-                          check
-                        </span>
+                        <Check size={16} aria-hidden="true" />
                       ) : null}
                       <span>{g}</span>
                     </button>
@@ -211,12 +205,7 @@ export default function FamilyMemberPane({
                     }`}
                   >
                     {active ? (
-                      <span
-                        className={`${styles.icon} ${styles.chipCheck}`}
-                        aria-hidden="true"
-                      >
-                        check
-                      </span>
+                      <Check size={16} aria-hidden="true" />
                     ) : null}
                     <span>{rel}</span>
                   </button>
@@ -254,12 +243,7 @@ export default function FamilyMemberPane({
                     }`}
                   >
                     {active ? (
-                      <span
-                        className={`${styles.icon} ${styles.alertCheck}`}
-                        aria-hidden="true"
-                      >
-                        check
-                      </span>
+                      <Check size={14} aria-hidden="true" />
                     ) : null}
                     <span>{preset.label}</span>
                   </button>
@@ -284,12 +268,11 @@ export default function FamilyMemberPane({
 
           {error ? (
             <div role="alert" className={styles.inlineError}>
-              <span
-                className={`${styles.icon} ${styles.inlineErrorIcon}`}
+              <AlertCircle
+                size={18}
+                className={styles.inlineErrorIcon}
                 aria-hidden="true"
-              >
-                error
-              </span>
+              />
               <span>{error}</span>
             </div>
           ) : null}

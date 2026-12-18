@@ -2,12 +2,18 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import {
+  CalendarCheck,
+  ClipboardList,
+  Hospital,
+  ListOrdered,
+} from 'lucide-react';
 import styles from '@/app/(desk)/desk.module.css';
 
 const NAV_ITEMS = [
-  { href: '/booking', label: 'Booking', icon: 'event_available' },
-  { href: '/queue', label: 'Queue', icon: 'format_list_numbered' },
-  { href: '/patients', label: 'Patients', icon: 'clinical_notes' },
+  { href: '/booking', label: 'Booking', Icon: CalendarCheck },
+  { href: '/queue', label: 'Queue', Icon: ListOrdered },
+  { href: '/patients', label: 'Patients', Icon: ClipboardList },
 ];
 
 export default function NavRail() {
@@ -16,22 +22,17 @@ export default function NavRail() {
   return (
     <aside aria-label="Primary navigation" className={styles.navRail}>
       <div className={styles.railLogo} title="Arogya Clinical Desk">
-        <span
-          className={`${styles.icon} ${styles.railLogoIcon}`}
-          aria-hidden="true"
-        >
-          local_hospital
-        </span>
+        <Hospital size={24} strokeWidth={2} aria-hidden="true" />
       </div>
 
       <nav className={styles.railNav}>
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.map(({ href, label, Icon }) => {
           const isActive =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
+            pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
-              key={item.href}
-              href={item.href}
+              key={href}
+              href={href}
               aria-current={isActive ? 'page' : undefined}
               className={styles.railItem}
             >
@@ -40,21 +41,18 @@ export default function NavRail() {
                   isActive ? styles.railPillActive : styles.railPillIdle
                 }`}
               >
-                <span
-                  className={`${styles.icon} ${styles.railItemIcon} ${
-                    isActive ? styles.iconFilled : ''
-                  }`}
+                <Icon
+                  size={20}
+                  strokeWidth={isActive ? 2.25 : 1.75}
                   aria-hidden="true"
-                >
-                  {item.icon}
-                </span>
+                />
               </span>
               <span
                 className={`${styles.railLabel} ${
                   isActive ? styles.railLabelActive : styles.railLabelIdle
                 }`}
               >
-                {item.label}
+                {label}
               </span>
             </Link>
           );

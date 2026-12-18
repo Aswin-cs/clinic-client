@@ -2,13 +2,27 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  AlertCircle,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Headset,
+  HeartPulse,
+  IdCard,
+  Lock,
+  Mail,
+  RefreshCw,
+  ShieldCheck,
+  Stethoscope,
+} from 'lucide-react';
 import { loginStaff } from '@/lib/api';
 import styles from './login.module.css';
 
 const ROLE_CHIPS = [
-  { label: 'Admin', icon: 'admin_panel_settings' },
-  { label: 'Doctor', icon: 'stethoscope' },
-  { label: 'Receptionist', icon: 'support_agent' },
+  { label: 'Admin', Icon: ShieldCheck },
+  { label: 'Doctor', Icon: Stethoscope },
+  { label: 'Receptionist', Icon: Headset },
 ];
 
 export default function LoginPage() {
@@ -25,7 +39,9 @@ export default function LoginPage() {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
-      setError('Invalid staff email or password. Please verify your shift credentials.');
+      setError(
+        'Invalid staff email or password. Please verify your shift credentials.'
+      );
       return;
     }
 
@@ -53,18 +69,10 @@ export default function LoginPage() {
   return (
     <div className={styles.page}>
       {/* 1. LEFT PANE (5 of 11 cols): Clinical Brand & Info Surface */}
-      <aside
-        aria-label="Clinic portal overview"
-        className={styles.brandPane}
-      >
+      <aside aria-label="Clinic portal overview" className={styles.brandPane}>
         <header className={styles.brandHeader}>
           <div className={styles.brandMark}>
-            <span
-              className={`${styles.icon} ${styles.brandMarkIcon}`}
-              aria-hidden="true"
-            >
-              dentistry
-            </span>
+            <HeartPulse size={24} aria-hidden="true" />
           </div>
           <div>
             <p className={styles.brandTitle}>CarePlus Clinic Desk</p>
@@ -77,12 +85,7 @@ export default function LoginPage() {
         <div className={styles.infoStack}>
           <article className={styles.infoCard}>
             <div className={styles.infoIconPrimary}>
-              <span
-                className={`${styles.icon} ${styles.infoIcon}`}
-                aria-hidden="true"
-              >
-                badge
-              </span>
+              <IdCard size={20} aria-hidden="true" />
             </div>
             <div className={styles.infoContent}>
               <h2 className={styles.infoTitle}>Role-Based Access</h2>
@@ -95,12 +98,7 @@ export default function LoginPage() {
 
           <article className={styles.infoCard}>
             <div className={styles.infoIconSecondary}>
-              <span
-                className={`${styles.icon} ${styles.infoIcon}`}
-                aria-hidden="true"
-              >
-                sync
-              </span>
+              <RefreshCw size={20} aria-hidden="true" />
             </div>
             <div className={styles.infoContent}>
               <h2 className={styles.infoTitle}>
@@ -119,10 +117,7 @@ export default function LoginPage() {
 
       {/* 2. RIGHT PANE (6 of 11 cols): Centered M3 Login Card */}
       <main className={styles.mainPane}>
-        <section
-          aria-labelledby="login-heading"
-          className={styles.loginCard}
-        >
+        <section aria-labelledby="login-heading" className={styles.loginCard}>
           <header className={styles.cardHeader}>
             <h1 id="login-heading" className={styles.cardTitle}>
               Staff Sign In
@@ -135,15 +130,14 @@ export default function LoginPage() {
               className={styles.roleChips}
               aria-label="Supported staff roles"
             >
-              {ROLE_CHIPS.map((chip) => (
-                <span key={chip.label} className={styles.roleChip}>
-                  <span
-                    className={`${styles.icon} ${styles.roleChipIcon}`}
+              {ROLE_CHIPS.map(({ label, Icon }) => (
+                <span key={label} className={styles.roleChip}>
+                  <Icon
+                    size={14}
+                    className={styles.roleChipIcon}
                     aria-hidden="true"
-                  >
-                    {chip.icon}
-                  </span>
-                  <span>{chip.label}</span>
+                  />
+                  <span>{label}</span>
                 </span>
               ))}
             </div>
@@ -161,12 +155,11 @@ export default function LoginPage() {
                 Staff Email ID
               </label>
               <div className={styles.inputBox}>
-                <span
-                  className={`${styles.icon} ${styles.inputIcon}`}
+                <Mail
+                  size={20}
+                  className={styles.inputIcon}
                   aria-hidden="true"
-                >
-                  mail
-                </span>
+                />
                 <input
                   id="staff-email"
                   type="email"
@@ -186,12 +179,11 @@ export default function LoginPage() {
                 Password
               </label>
               <div className={styles.inputBox}>
-                <span
-                  className={`${styles.icon} ${styles.inputIcon}`}
+                <Lock
+                  size={20}
+                  className={styles.inputIcon}
                   aria-hidden="true"
-                >
-                  lock
-                </span>
+                />
                 <input
                   id="staff-password"
                   type={showPassword ? 'text' : 'password'}
@@ -210,12 +202,11 @@ export default function LoginPage() {
                   aria-pressed={showPassword}
                   className={styles.togglePwBtn}
                 >
-                  <span
-                    className={`${styles.icon} ${styles.togglePwIcon}`}
-                    aria-hidden="true"
-                  >
-                    {showPassword ? 'visibility_off' : 'visibility'}
-                  </span>
+                  {showPassword ? (
+                    <EyeOff size={20} aria-hidden="true" />
+                  ) : (
+                    <Eye size={20} aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
@@ -227,12 +218,11 @@ export default function LoginPage() {
                 role="alert"
                 className={styles.errorBanner}
               >
-                <span
-                  className={`${styles.icon} ${styles.errorIcon}`}
+                <AlertCircle
+                  size={18}
+                  className={styles.errorIcon}
                   aria-hidden="true"
-                >
-                  error
-                </span>
+                />
                 <span className={styles.errorText}>{error}</span>
               </div>
             ) : null}
@@ -247,12 +237,7 @@ export default function LoginPage() {
                 <span>
                   {isSubmitting ? 'Signing In...' : 'Sign In to Workspace'}
                 </span>
-                <span
-                  className={`${styles.icon} ${styles.submitIcon}`}
-                  aria-hidden="true"
-                >
-                  arrow_forward
-                </span>
+                <ArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
           </form>

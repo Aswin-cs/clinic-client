@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
+import { Calendar, Headset } from 'lucide-react';
 import NavRail from '@/components/NavRail';
 import styles from './desk.module.css';
 
@@ -12,6 +13,15 @@ const PAGE_LABELS = [
   { prefix: '/staff', label: 'Staff Directory' },
 ];
 
+const emptySubscribe = () => () => {};
+const getTodayLabel = () =>
+  new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date());
+
 export default function DeskLayout({ children }) {
   const pathname = usePathname();
 
@@ -20,14 +30,11 @@ export default function DeskLayout({ children }) {
     return match ? match.label : 'Reception Desk';
   }, [pathname]);
 
-  const todayFormatted = useMemo(() => {
-    return new Intl.DateTimeFormat('en-GB', {
-      weekday: 'short',
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date());
-  }, []);
+  const todayFormatted = useSyncExternalStore(
+    emptySubscribe,
+    getTodayLabel,
+    () => ''
+  );
 
   return (
     <div className={styles.shell}>
@@ -45,22 +52,20 @@ export default function DeskLayout({ children }) {
 
           <div className={styles.topBarRight}>
             <div className={styles.dateChip}>
-              <span
-                className={`${styles.icon} ${styles.dateChipIcon}`}
+              <Calendar
+                size={16}
+                className={styles.dateChipIcon}
                 aria-hidden="true"
-              >
-                calendar_today
-              </span>
+              />
               <span>{todayFormatted}</span>
             </div>
 
             <div className={styles.deskChip}>
-              <span
-                className={`${styles.icon} ${styles.deskChipIcon}`}
+              <Headset
+                size={16}
+                className={styles.deskChipIcon}
                 aria-hidden="true"
-              >
-                support_agent
-              </span>
+              />
               <span>Desk 01</span>
             </div>
           </div>

@@ -3,6 +3,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  BadgeCheck,
+  CalendarClock,
+  CheckCircle2,
+  Circle,
+  ExternalLink,
+  History,
+  MessageSquare,
+  Search,
+  Smartphone,
+  Ticket,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import {
   createAppointment,
   getAppointments,
   getBills,
@@ -371,12 +388,11 @@ export default function BookingPage() {
             {isAddingMember ? (
               <div className={styles.verifiedBar}>
                 <div className={styles.verifiedBarLeft}>
-                  <span
-                    className={`${styles.icon} ${styles.verifiedBarIcon}`}
+                  <Smartphone
+                    size={20}
+                    className={styles.verifiedBarIcon}
                     aria-hidden="true"
-                  >
-                    phone_iphone
-                  </span>
+                  />
                   <div>
                     <p className={styles.fieldLabel}>Registered Family Number</p>
                     <p className={styles.verifiedBarNumber}>
@@ -387,12 +403,7 @@ export default function BookingPage() {
 
                 <div className={styles.verifiedBarBadges}>
                   <span className={styles.verifiedChip}>
-                    <span
-                      className={`${styles.icon} ${styles.iconBase} ${styles.iconFilled}`}
-                      aria-hidden="true"
-                    >
-                      verified
-                    </span>
+                    <BadgeCheck size={16} aria-hidden="true" />
                     <span>OTP Verified</span>
                   </span>
                   <span className={styles.slotsCounter}>
@@ -434,12 +445,7 @@ export default function BookingPage() {
                   disabled={isCheckingPhone}
                   className={styles.secondaryButton}
                 >
-                  <span
-                    className={`${styles.icon} ${styles.iconLg}`}
-                    aria-hidden="true"
-                  >
-                    search
-                  </span>
+                  <Search size={18} aria-hidden="true" />
                   <span>
                     {isCheckingPhone ? 'Checking...' : 'Check Number'}
                   </span>
@@ -455,12 +461,7 @@ export default function BookingPage() {
                     <div className={styles.statusLeft}>
                       {isOtpVerified ? (
                         <span className={styles.verifiedChip}>
-                          <span
-                            className={`${styles.icon} ${styles.iconBase} ${styles.iconFilled}`}
-                            aria-hidden="true"
-                          >
-                            verified
-                          </span>
+                          <BadgeCheck size={16} aria-hidden="true" />
                           <span>OTP Verified</span>
                         </span>
                       ) : (
@@ -471,12 +472,7 @@ export default function BookingPage() {
                           className={styles.unverifiedChip}
                           style={{ border: 0, cursor: 'pointer' }}
                         >
-                          <span
-                            className={`${styles.icon} ${styles.iconBase}`}
-                            aria-hidden="true"
-                          >
-                            sms
-                          </span>
+                          <MessageSquare size={16} aria-hidden="true" />
                           <span>
                             {isSendingOtp ? 'Sending OTP...' : 'Verify OTP'}
                           </span>
@@ -570,28 +566,24 @@ export default function BookingPage() {
                               {genderInitial} • {member.uhid}
                             </p>
                           </div>
-                          <span
-                            className={`${styles.icon} ${
-                              isSelected
-                                ? `${styles.checkIconSelected} ${styles.iconFilled}`
-                                : styles.checkIconIdle
-                            }`}
-                            aria-hidden="true"
-                          >
-                            {isSelected
-                              ? 'check_circle'
-                              : 'radio_button_unchecked'}
-                          </span>
+                          {isSelected ? (
+                            <CheckCircle2
+                              size={20}
+                              className={styles.checkIconSelected}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Circle
+                              size={20}
+                              className={styles.checkIconIdle}
+                              aria-hidden="true"
+                            />
+                          )}
                         </div>
 
                         {firstAllergy ? (
                           <span className={styles.allergyChip}>
-                            <span
-                              className={`${styles.icon} ${styles.iconSm}`}
-                              aria-hidden="true"
-                            >
-                              warning
-                            </span>
+                            <AlertTriangle size={14} aria-hidden="true" />
                             <span>{firstAllergy}</span>
                           </span>
                         ) : (
@@ -616,12 +608,11 @@ export default function BookingPage() {
                             Drafting profile in right pane
                           </p>
                         </div>
-                        <span
-                          className={`${styles.icon} ${styles.checkIconSelected}`}
+                        <UserPlus
+                          size={20}
+                          className={styles.checkIconSelected}
                           aria-hidden="true"
-                        >
-                          person_add
-                        </span>
+                        />
                       </div>
                       <span className={styles.activeSlotBadge}>Active Slot</span>
                     </div>
@@ -631,12 +622,7 @@ export default function BookingPage() {
                       onClick={handleOpenAddMember}
                       className={styles.addMemberCard}
                     >
-                      <span
-                        className={`${styles.icon} ${styles.iconMd}`}
-                        aria-hidden="true"
-                      >
-                        person_add
-                      </span>
+                      <UserPlus size={20} aria-hidden="true" />
                       <span>+ Add Family Member</span>
                     </button>
                   ) : null}
@@ -644,12 +630,11 @@ export default function BookingPage() {
               </div>
             ) : (
               <div className={styles.emptyStateBox}>
-                <span
-                  className={`${styles.icon} ${styles.verifiedBarIcon}`}
+                <Users
+                  size={20}
+                  className={styles.verifiedBarIcon}
                   aria-hidden="true"
-                >
-                  family_restroom
-                </span>
+                />
                 <p className={styles.memberName}>Look up a family number</p>
                 <p className={styles.cardSubheading}>
                   Enter a 10-digit Indian mobile number above and click{' '}
@@ -664,13 +649,11 @@ export default function BookingPage() {
               <div className={styles.historyStrip}>
                 <div className={styles.historyHeader}>
                   <div className={styles.historyTitleRow}>
-                    <span
-                      className={`${styles.icon} ${styles.iconLg}`}
+                    <History
+                      size={18}
                       style={{ color: 'var(--primary)' }}
                       aria-hidden="true"
-                    >
-                      history
-                    </span>
+                    />
                     <span className={styles.historyTitle}>
                       {selectedPatient.fullName} ({selectedPatient.uhid}) —
                       Recent Visits
@@ -682,12 +665,7 @@ export default function BookingPage() {
                     className={styles.historyLink}
                   >
                     <span>View Full History</span>
-                    <span
-                      className={`${styles.icon} ${styles.iconBase}`}
-                      aria-hidden="true"
-                    >
-                      arrow_forward
-                    </span>
+                    <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 </div>
 
@@ -724,12 +702,11 @@ export default function BookingPage() {
             {/* Error Banner */}
             {bookingError ? (
               <div role="alert" className={styles.inlineError}>
-                <span
-                  className={`${styles.icon} ${styles.inlineErrorIcon}`}
+                <AlertCircle
+                  size={18}
+                  className={styles.inlineErrorIcon}
                   aria-hidden="true"
-                >
-                  error
-                </span>
+                />
                 <span>{bookingError}</span>
               </div>
             ) : null}
@@ -792,12 +769,7 @@ export default function BookingPage() {
                   disabled={isAddingMember || isBooking || !selectedPatient}
                   className={styles.primaryButton}
                 >
-                  <span
-                    className={`${styles.icon} ${styles.iconLg}`}
-                    aria-hidden="true"
-                  >
-                    confirmation_number
-                  </span>
+                  <Ticket size={18} aria-hidden="true" />
                   <span>
                     {isBooking
                       ? 'Generating Token...'
@@ -837,23 +809,17 @@ export default function BookingPage() {
 
                 <Link href="/queue" className={styles.fullBoardLink}>
                   <span>Full Board</span>
-                  <span
-                    className={`${styles.icon} ${styles.iconSm}`}
-                    aria-hidden="true"
-                  >
-                    open_in_new
-                  </span>
+                  <ExternalLink size={14} aria-hidden="true" />
                 </Link>
               </header>
 
               {queueAppointments.length === 0 ? (
                 <div className={styles.emptyStateBox}>
-                  <span
-                    className={`${styles.icon} ${styles.verifiedBarIcon}`}
+                  <CalendarClock
+                    size={20}
+                    className={styles.verifiedBarIcon}
                     aria-hidden="true"
-                  >
-                    event_note
-                  </span>
+                  />
                   <p className={styles.memberName}>No tokens issued yet</p>
                   <p className={styles.cardSubheading}>
                     Confirmed walk-in and phone bookings for today will appear

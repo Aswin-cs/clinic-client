@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { Plus } from 'lucide-react';
 import { getAppointments, updateAppointment } from '@/lib/api';
 import BillingSideSheet from '@/components/BillingSideSheet';
 import Snackbar from '@/components/Snackbar';
@@ -148,12 +149,7 @@ export default function QueuePage() {
           </div>
 
           <Link href="/booking" className={styles.newBookingBtn}>
-            <span
-              className={`${styles.icon} ${styles.iconLg}`}
-              aria-hidden="true"
-            >
-              add
-            </span>
+            <Plus size={18} aria-hidden="true" />
             <span>New Walk-In Booking</span>
           </Link>
         </div>

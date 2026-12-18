@@ -1,6 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Clock,
+  Plus,
+  Printer,
+  User,
+  X,
+} from 'lucide-react';
 import { getBills, saveBill, updateAppointment } from '@/lib/api';
 import styles from './BillingSideSheet.module.css';
 
@@ -9,6 +19,14 @@ const QUICK_ADD_PROCEDURES = [
   { description: 'Routine Scaling', unitPrice: 800 },
   { description: 'Composite Filling', unitPrice: 1200 },
 ];
+
+const emptySubscribe = () => () => {};
+const getReceiptDateLabel = () =>
+  new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date());
 
 export default function BillingSideSheet({
   appointment,
@@ -83,13 +101,11 @@ export default function BillingSideSheet({
   const patient = appointment?.patientId;
   const doctor = appointment?.doctorId;
   const genderInitial = patient?.gender ? patient.gender[0].toUpperCase() : '';
-  const dateLabel = useMemo(() => {
-    return new Intl.DateTimeFormat('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date());
-  }, []);
+  const dateLabel = useSyncExternalStore(
+    emptySubscribe,
+    getReceiptDateLabel,
+    () => ''
+  );
 
   const handleItemChange = (index, field, value) => {
     setItems((prev) =>
@@ -185,12 +201,7 @@ export default function BillingSideSheet({
                   aria-label="Close side sheet"
                   className={styles.closeBtn}
                 >
-                  <span
-                    className={`${styles.icon} ${styles.iconMd}`}
-                    aria-hidden="true"
-                  >
-                    close
-                  </span>
+                  <X size={20} aria-hidden="true" />
                 </button>
                 <h1 className={styles.sheetTitle}>
                   Settle Bill • {invoiceNumber}
@@ -204,12 +215,11 @@ export default function BillingSideSheet({
                     : styles.statusBadgePending
                 }
               >
-                <span
-                  className={`${styles.icon} ${styles.iconBase}`}
-                  aria-hidden="true"
-                >
-                  {balanceDue === 0 ? 'check_circle' : 'pending_actions'}
-                </span>
+                {balanceDue === 0 ? (
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                ) : (
+                  <Clock size={16} aria-hidden="true" />
+                )}
                 <span>
                   {balanceDue === 0 ? 'Settled' : 'Unpaid Balance'}
                 </span>
@@ -217,12 +227,11 @@ export default function BillingSideSheet({
             </div>
 
             <div className={styles.patientBar}>
-              <span
-                className={`${styles.icon} ${styles.patientBarIcon}`}
+              <User
+                size={18}
+                className={styles.patientBarIcon}
                 aria-hidden="true"
-              >
-                person
-              </span>
+              />
               <p className={styles.patientBarText}>
                 {patient?.fullName || 'Patient'} ({patient?.age ?? '—'}
                 {genderInitial} • {patient?.uhid || '—'}) • Token #
@@ -296,12 +305,7 @@ export default function BillingSideSheet({
                   onClick={handleAddBlankProcedure}
                   className={styles.addProcBtn}
                 >
-                  <span
-                    className={`${styles.icon} ${styles.iconBase}`}
-                    aria-hidden="true"
-                  >
-                    add
-                  </span>
+                  <Plus size={16} aria-hidden="true" />
                   <span>Add Procedure</span>
                 </button>
 
@@ -347,12 +351,7 @@ export default function BillingSideSheet({
                           }`}
                         >
                           {active ? (
-                            <span
-                              className={`${styles.icon} ${styles.iconBase}`}
-                              aria-hidden="true"
-                            >
-                              check
-                            </span>
+                            <Check size={16} aria-hidden="true" />
                           ) : null}
                           <span>{mode}</span>
                         </button>
@@ -390,12 +389,11 @@ export default function BillingSideSheet({
                         : styles.statusBadgePending
                     }
                   >
-                    <span
-                      className={`${styles.icon} ${styles.iconBase}`}
-                      aria-hidden="true"
-                    >
-                      {balanceDue === 0 ? 'check_circle' : 'warning'}
-                    </span>
+                    {balanceDue === 0 ? (
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                    ) : (
+                      <AlertTriangle size={16} aria-hidden="true" />
+                    )}
                     <span className={styles.tabular}>
                       Balance Due: ₹{balanceDue.toLocaleString('en-IN')}
                     </span>
@@ -508,12 +506,7 @@ export default function BillingSideSheet({
             onClick={() => window.print()}
             className={styles.outlineBtn}
           >
-            <span
-              className={`${styles.icon} ${styles.iconLg}`}
-              aria-hidden="true"
-            >
-              print
-            </span>
+            <Printer size={18} aria-hidden="true" />
             <span>Print Receipt</span>
           </button>
 
@@ -523,12 +516,7 @@ export default function BillingSideSheet({
             onClick={handleSaveAndComplete}
             className={styles.primaryBtn}
           >
-            <span
-              className={`${styles.icon} ${styles.iconLg}`}
-              aria-hidden="true"
-            >
-              task_alt
-            </span>
+            <CheckCircle2 size={18} aria-hidden="true" />
             <span>
               {isSaving ? 'Saving...' : 'Save & Complete Visit'}
             </span>
