@@ -1,0 +1,445 @@
+.page {
+  --primary: #006a6a;
+  --on-primary: #ffffff;
+  --primary-container: #9cf1f0;
+  --on-primary-container: #002020;
+  --secondary-container: #cce8e7;
+  --on-secondary-container: #051f1f;
+  --error-container: #ffdad6;
+  --on-error-container: #410002;
+  --surface: #f4fbf9;
+  --on-surface: #161d1d;
+  --on-surface-variant: #3f4948;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #eff5f3;
+  --surface-container: #e9efed;
+  --outline: #6f7979;
+  --outline-variant: #bec9c8;
+
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-body), 'Roboto', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  vertical-align: middle;
+  overflow: hidden;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* 1. Left Pane: Clinical Brand & Info Surface */
+.brandPane {
+  background-color: var(--surface-container-low);
+  border-bottom: 1px solid var(--outline-variant);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brandHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brandMark {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brandMarkIcon {
+  font-size: 24px;
+}
+
+.brandTitle {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--on-surface);
+}
+
+.brandSubtitle {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 400;
+  color: var(--on-surface-variant);
+}
+
+.infoStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.infoCard {
+  border-radius: 16px;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid rgba(190, 201, 200, 0.6);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.infoIconPrimary,
+.infoIconSecondary {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.infoIconPrimary {
+  background-color: rgba(156, 241, 240, 0.6);
+  color: var(--on-primary-container);
+}
+
+.infoIconSecondary {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.infoIcon {
+  font-size: 20px;
+}
+
+.infoContent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.infoTitle {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.infoBody {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  font-weight: 400;
+  color: var(--on-surface-variant);
+  text-wrap: pretty;
+}
+
+.brandSpacer {
+  display: none;
+}
+
+/* 2. Right Pane: Centered M3 Login Card */
+.mainPane {
+  background-color: var(--surface);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 512px;
+  border-radius: 24px;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid var(--outline-variant);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cardHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardTitle {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: 0;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.cardSubtitle {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  font-weight: 400;
+  color: var(--on-surface-variant);
+}
+
+.roleChips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.roleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  background-color: var(--surface-container-low);
+  border: 1px solid rgba(190, 201, 200, 0.5);
+  color: var(--on-surface-variant);
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+.roleChipIcon {
+  font-size: 14px;
+  color: var(--primary);
+}
+
+/* Form */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fieldWrapper {
+  position: relative;
+}
+
+.floatingLabel {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  background-color: var(--surface-container-lowest);
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  z-index: 1;
+}
+
+.inputBox {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--outline);
+  background-color: var(--surface-container-lowest);
+  padding: 12px 16px;
+  gap: 8px;
+  transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.inputBox:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(0, 106, 106, 0.2);
+}
+
+.inputIcon {
+  font-size: 20px;
+  color: var(--on-surface-variant);
+  flex-shrink: 0;
+}
+
+.input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  font-weight: 400;
+  color: var(--on-surface);
+}
+
+.input::placeholder {
+  color: rgba(63, 73, 72, 0.6);
+}
+
+.togglePwBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 0;
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.togglePwBtn:hover {
+  background-color: var(--surface-container);
+}
+
+.togglePwBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.togglePwIcon {
+  font-size: 20px;
+}
+
+.errorBanner {
+  border-radius: 12px;
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.errorIcon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.errorText {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 400;
+}
+
+.submitWrapper {
+  padding-top: 4px;
+}
+
+.submitBtn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  padding: 12px 24px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.submitBtn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.submitBtn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.submitBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.submitIcon {
+  font-size: 18px;
+}
+
+.cardFooter {
+  padding-top: 12px;
+  border-top: 1px solid rgba(190, 201, 200, 0.5);
+}
+
+.footerNote {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 400;
+  color: var(--on-surface-variant);
+  text-wrap: pretty;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+  }
+
+  .brandPane {
+    grid-column: span 5 / span 5;
+    min-height: 100vh;
+    border-bottom: 0;
+    border-right: 1px solid var(--outline-variant);
+    padding: 32px;
+  }
+
+  .brandSpacer {
+    display: block;
+  }
+
+  .mainPane {
+    grid-column: span 6 / span 6;
+    min-height: 100vh;
+    padding: 32px;
+  }
+
+  .loginCard {
+    padding: 32px;
+  }
+}
