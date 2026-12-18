@@ -32,3 +32,66 @@ export function loginStaff({ email, password }) {
     body: { email, password },
   });
 }
+
+export function logoutStaff() {
+  return apiFetch('/auth/logout', { method: 'POST' });
+}
+
+export function getMe() {
+  return apiFetch('/auth/me');
+}
+
+export function sendOtp(phone) {
+  return apiFetch('/auth/send-otp', {
+    method: 'POST',
+    body: { phone },
+  });
+}
+
+export function verifyOtp({ phone, otp }) {
+  return apiFetch('/auth/verify-otp', {
+    method: 'POST',
+    body: { phone, otp },
+  });
+}
+
+export function getDoctors({ availableToday = false } = {}) {
+  const qs = availableToday ? '?availableToday=true' : '';
+  return apiFetch(`/clinic/doctors${qs}`);
+}
+
+export function getPatientsByPhone(phone) {
+  return apiFetch(`/clinic/patients?phone=${encodeURIComponent(phone)}`);
+}
+
+export function createPatient(payload) {
+  return apiFetch('/patients', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export function getAppointments({ date, doctorId, patientId, status } = {}) {
+  const params = new URLSearchParams();
+  if (date) params.set('date', date);
+  if (doctorId) params.set('doctorId', doctorId);
+  if (patientId) params.set('patientId', patientId);
+  if (status) params.set('status', status);
+  const qs = params.toString();
+  return apiFetch(`/clinic/appointments${qs ? `?${qs}` : ''}`);
+}
+
+export function createAppointment(payload) {
+  return apiFetch('/clinic/appointments', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export function getBills({ patientId, paymentStatus } = {}) {
+  const params = new URLSearchParams();
+  if (patientId) params.set('patientId', patientId);
+  if (paymentStatus) params.set('paymentStatus', paymentStatus);
+  const qs = params.toString();
+  return apiFetch(`/clinic/bills${qs ? `?${qs}` : ''}`);
+}
