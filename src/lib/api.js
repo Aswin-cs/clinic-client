@@ -64,6 +64,17 @@ export function getPatientsByPhone(phone) {
   return apiFetch(`/clinic/patients?phone=${encodeURIComponent(phone)}`);
 }
 
+export function searchPatients(search = '') {
+  const qs = search.trim()
+    ? `?search=${encodeURIComponent(search.trim())}`
+    : '';
+  return apiFetch(`/clinic/patients${qs}`);
+}
+
+export function getVisitByAppointment(appointmentId) {
+  return apiFetch(`/clinic/visits/${appointmentId}`);
+}
+
 export function createPatient(payload) {
   return apiFetch('/patients', {
     method: 'POST',

@@ -1,0 +1,653 @@
+.page {
+  --primary: #006a6a;
+  --on-primary: #ffffff;
+  --primary-container: #9cf1f0;
+  --on-primary-container: #002020;
+  --error-container: #ffdad6;
+  --on-error-container: #410002;
+  --success-container: #c4eed0;
+  --on-success-container: #072711;
+  --warning-container: #ffdea6;
+  --on-warning-container: #261900;
+  --surface: #f4fbf9;
+  --on-surface: #161d1d;
+  --on-surface-variant: #3f4948;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #eff5f3;
+  --surface-container: #e9efed;
+  --outline-variant: #bec9c8;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-body), 'Roboto', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.actionBar {
+  height: 64px;
+  padding: 0 24px;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--outline-variant);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.actionBarLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 0;
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.backBtn:hover {
+  background-color: var(--surface-container);
+}
+
+.actionBarTitle {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.actionBarRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.outlineBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--outline-variant);
+  background-color: var(--surface-container-lowest);
+  color: var(--primary);
+  padding: 8px 20px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.outlineBtn:hover {
+  background-color: var(--surface-container-low);
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  padding: 8px 20px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.primaryBtn:hover {
+  opacity: 0.9;
+}
+
+/* Center Stage: A5-Proportioned Receipt Sheet */
+.mainStage {
+  flex: 1;
+  padding: 32px 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.receiptSheet {
+  width: 100%;
+  max-width: 768px;
+  border-radius: 16px;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid var(--outline-variant);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 1. Clinic Letterhead Header */
+.letterhead {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(190, 201, 200, 0.6);
+}
+
+.clinicBrand {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.brandIconBox {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.clinicDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.clinicName {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.clinicAddress {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  color: var(--on-surface-variant);
+}
+
+.clinicReg {
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.letterheadRight {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.taxTitle {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+.statusPartial {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  border-radius: 9999px;
+  background-color: var(--warning-container);
+  color: var(--on-warning-container);
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.statusPaid {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  border-radius: 9999px;
+  background-color: var(--success-container);
+  color: var(--on-success-container);
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.statusUnpaid {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  border-radius: 9999px;
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+/* 2. Patient & Visit Metadata Grid */
+.metaBox {
+  border-radius: 12px;
+  background-color: var(--surface-container-low);
+  border: 1px solid rgba(190, 201, 200, 0.5);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.metaList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metaTerm {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+}
+
+.metaValStrong {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--on-surface);
+  text-align: right;
+}
+
+.metaValMono {
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.metaValPrimary {
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.metaVal {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnosisStrip {
+  padding-top: 12px;
+  border-top: 1px solid rgba(190, 201, 200, 0.5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.diagLabel {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.diagText {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+/* 3. Itemized Charges Table */
+.tableBox {
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(190, 201, 200, 0.6);
+}
+
+.table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+.thead {
+  background-color: var(--surface-container);
+  border-bottom: 1px solid rgba(190, 201, 200, 0.6);
+}
+
+.th {
+  padding: 12px 16px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.thCenter {
+  text-align: center;
+  width: 80px;
+}
+
+.thRight {
+  text-align: right;
+  width: 144px;
+}
+
+.tr {
+  border-bottom: 1px solid rgba(190, 201, 200, 0.4);
+}
+
+.tr:last-child {
+  border-bottom: 0;
+}
+
+.tdIndex {
+  padding: 12px 16px;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.tdDesc {
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-surface);
+}
+
+.tdQty {
+  padding: 12px 16px;
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-surface);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tdAmt {
+  padding: 12px 16px;
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-surface);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. Payment Breakdown & Summary */
+.summaryGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.summaryLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.payBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.paidMethodChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  background-color: var(--success-container);
+  color: var(--on-success-container);
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.followUpBox {
+  border-radius: 12px;
+  background-color: var(--surface-container-low);
+  border: 1px solid rgba(190, 201, 200, 0.5);
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.followUpIcon {
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.followUpLabel {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.followUpDate {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryRight {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.totalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-surface-variant);
+}
+
+.monoAmt {
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.netPayableRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid rgba(190, 201, 200, 0.6);
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.paidTodayRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.paidTodayAmt {
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.balanceDueBanner {
+  border-radius: 8px;
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.balanceClearedBanner {
+  border-radius: 8px;
+  background-color: var(--success-container);
+  color: var(--on-success-container);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+/* 5. Receipt Footer */
+.receiptFooter {
+  border-top: 1px solid var(--outline-variant);
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footerNote {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+}
+
+.signatory {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+@media (min-width: 640px) {
+  .letterhead {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .letterheadRight {
+    align-items: flex-end;
+  }
+
+  .metaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metaListRight {
+    border-left: 1px solid rgba(190, 201, 200, 0.6);
+    padding-left: 16px;
+  }
+}
+
+@media (min-width: 768px) {
+  .summaryGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .summaryLeft {
+    grid-column: span 6 / span 6;
+  }
+
+  .summaryRight {
+    grid-column: span 6 / span 6;
+  }
+}
+
+@media print {
+  .actionBar {
+    display: none;
+  }
+
+  .page {
+    background-color: #ffffff;
+  }
+
+  .mainStage {
+    padding: 0;
+  }
+
+  .receiptSheet {
+    border: 0;
+    max-width: 100%;
+    padding: 16px;
+  }
+}
