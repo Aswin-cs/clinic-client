@@ -1,7 +1,8 @@
 'use client';
 
-import { use, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -35,9 +36,8 @@ function formatIndianPhone(digits) {
   return `${digits.slice(0, 5)} ${digits.slice(5)}`;
 }
 
-export default function PatientHistoryPage({ params }) {
-  const resolvedParams = use(params);
-  const patientId = resolvedParams?.id;
+function PatientHistoryContent() {
+  const { id: patientId } = useParams();
 
   const [patient, setPatient] = useState(null);
   const [appointments, setAppointments] = useState([]);
@@ -474,5 +474,21 @@ export default function PatientHistoryPage({ params }) {
         onClose={() => setSnackbarMessage('')}
       />
     </>
+  );
+}
+
+export default function PatientHistoryPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className={styles.container}>
+          <div className={styles.emptyCard}>
+            Loading patient clinical history and billing...
+          </div>
+        </div>
+      }
+    >
+      <PatientHistoryContent />
+    </Suspense>
   );
 }

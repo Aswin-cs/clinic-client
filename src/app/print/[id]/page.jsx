@@ -1,7 +1,7 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   CalendarClock,
@@ -40,9 +40,8 @@ function formatInr(amount) {
   })}`;
 }
 
-export default function PrintInvoicePage({ params }) {
-  const resolvedParams = use(params);
-  const id = resolvedParams?.id;
+function PrintInvoiceContent() {
+  const { id } = useParams();
   const router = useRouter();
 
   const [bill, setBill] = useState(null);
@@ -442,5 +441,21 @@ export default function PrintInvoicePage({ params }) {
         )}
       </main>
     </div>
+  );
+}
+
+export default function PrintInvoicePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className={styles.page}>
+          <main className={styles.mainStage}>
+            <div className={styles.receiptSheet}>Loading invoice receipt...</div>
+          </main>
+        </div>
+      }
+    >
+      <PrintInvoiceContent />
+    </Suspense>
   );
 }
