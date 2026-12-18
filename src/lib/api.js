@@ -88,10 +88,25 @@ export function createAppointment(payload) {
   });
 }
 
-export function getBills({ patientId, paymentStatus } = {}) {
+export function getBills({ patientId, appointmentId, paymentStatus } = {}) {
   const params = new URLSearchParams();
   if (patientId) params.set('patientId', patientId);
+  if (appointmentId) params.set('appointmentId', appointmentId);
   if (paymentStatus) params.set('paymentStatus', paymentStatus);
   const qs = params.toString();
   return apiFetch(`/clinic/bills${qs ? `?${qs}` : ''}`);
+}
+
+export function updateAppointment(appointmentId, payload) {
+  return apiFetch(`/clinic/appointments/${appointmentId}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export function saveBill(payload) {
+  return apiFetch('/clinic/bills', {
+    method: 'POST',
+    body: payload,
+  });
 }
