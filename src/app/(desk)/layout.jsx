@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { Calendar, Headset } from 'lucide-react';
+import { getMe } from '@/lib/api';
 import NavRail from '@/components/NavRail';
 import styles from './desk.module.css';
 
@@ -29,6 +30,26 @@ export default function DeskLayout({ children }) {
     const match = PAGE_LABELS.find((item) => pathname.startsWith(item.prefix));
     return match ? match.label : 'Reception Desk';
   }, [pathname]);
+
+  const [staffLabel, setStaffLabel] = useState('Desk 01');
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await getMe();
+        if (!cancelled && res?.staff?.name) {
+          setStaffLabel(res.staff.name);
+        }
+      } catch {
+        // Keep default Desk 01 label if not logged in yet
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const todayFormatted = useSyncExternalStore(
     emptySubscribe,
@@ -66,7 +87,7 @@ export default function DeskLayout({ children }) {
                 className={styles.deskChipIcon}
                 aria-hidden="true"
               />
-              <span>Desk 01</span>
+              <span>{staffLabel}</span>
             </div>
           </div>
         </header>

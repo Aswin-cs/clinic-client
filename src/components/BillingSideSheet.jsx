@@ -59,7 +59,9 @@ export default function BillingSideSheet({
         if (cancelled) return;
         const existing = res?.bills?.[0];
         if (existing) {
-          setInvoiceNumber(existing.invoiceNumber || invoiceNumber);
+          if (existing.invoiceNumber) {
+            setInvoiceNumber(existing.invoiceNumber);
+          }
           if (existing.items?.length > 0) {
             setItems(
               existing.items.map((item) => ({
@@ -84,7 +86,7 @@ export default function BillingSideSheet({
     return () => {
       cancelled = true;
     };
-  }, [appointment?._id, invoiceNumber]);
+  }, [appointment?._id]);
 
   const totalAmount = useMemo(
     () =>
@@ -150,25 +152,21 @@ export default function BillingSideSheet({
         await updateAppointment(appointment._id, { status: 'Completed' });
       }
 
-      try {
-        await saveBill({
-          appointmentId: appointment._id,
-          patientId: patient?._id,
-          items: cleanedItems,
-          paymentMethod: paymentMode,
-          paymentStatus:
-            balanceDue === 0
-              ? 'Paid'
-              : paidAmount > 0
-                ? 'Partially Paid'
-                : 'Pending',
-        });
-      } catch {
-        // If POST /api/clinic/bills is not yet wired on server, appointment status completion still succeeds
-      }
+      const billRes = await saveBill({
+        appointmentId: appointment._id,
+        patientId: patient?._id,
+        items: cleanedItems,
+        paymentMethod: paymentMode,
+        paymentStatus:
+          balanceDue === 0
+            ? 'Paid'
+            : paidAmount > 0
+              ? 'Partially Paid'
+              : 'Pending',
+      });
 
       if (onSettled) {
-        onSettled(appointment._id);
+        onSettled(appointment._id, billRes?.bill || null);
       }
     } catch (err) {
       setError(err.message || 'Unable to complete visit.');
@@ -503,7 +501,9 @@ export default function BillingSideSheet({
         <footer className={styles.sheetFooter}>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() =>
+              window.open(`/print/${appointment._id}`, '_blank', 'noopener,noreferrer')
+            }
             className={styles.outlineBtn}
           >
             <Printer size={18} aria-hidden="true" />

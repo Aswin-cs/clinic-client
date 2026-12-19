@@ -462,7 +462,15 @@ function PatientHistoryContent() {
         <BillingSideSheet
           appointment={billingAppointment}
           onClose={() => setBillingAppointment(null)}
-          onSettled={() => {
+          onSettled={(_apptId, savedBill) => {
+            if (savedBill?._id) {
+              setBills((prev) => {
+                const exists = prev.some((b) => b._id === savedBill._id);
+                return exists
+                  ? prev.map((b) => (b._id === savedBill._id ? savedBill : b))
+                  : [savedBill, ...prev];
+              });
+            }
             setBillingAppointment(null);
             setSnackbarMessage('Payment recorded.');
           }}

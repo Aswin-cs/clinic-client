@@ -180,14 +180,16 @@ export default function BookingPage() {
       try {
         const [apptRes, billRes] = await Promise.all([
           getAppointments({ patientId: selectedPatientId }),
-          getBills({ patientId: selectedPatientId, paymentStatus: 'Pending' }),
+          getBills({ patientId: selectedPatientId }),
         ]);
 
         if (cancelled) return;
         const appts = apptRes?.appointments || [];
-        const pendingBills = billRes?.bills || [];
+        const pendingBills = (billRes?.bills || []).filter(
+          (b) => b.paymentStatus !== 'Paid'
+        );
         const totalDue = pendingBills.reduce(
-          (sum, b) => sum + Number(b.totalAmount || 0),
+          (sum, b) => sum + Number(b.grandTotal || 0),
           0
         );
         setHistoryState({
