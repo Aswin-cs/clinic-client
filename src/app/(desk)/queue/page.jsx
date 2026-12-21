@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { getAppointments, updateAppointment } from '@/lib/api';
 import BillingSideSheet from '@/components/BillingSideSheet';
+import { QueueTableRowSkeleton } from '@/components/Skeleton';
 import Snackbar from '@/components/Snackbar';
 import styles from './queue.module.css';
 
@@ -184,11 +185,7 @@ export default function QueuePage() {
             </thead>
             <tbody>
               {isLoading ? (
-                <tr>
-                  <td colSpan={7} className={styles.emptyBox}>
-                    Loading today&apos;s queue...
-                  </td>
-                </tr>
+                <QueueTableRowSkeleton count={5} />
               ) : filteredAppointments.length === 0 ? (
                 <tr>
                   <td colSpan={7} className={styles.emptyBox}>

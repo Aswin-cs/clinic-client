@@ -1,0 +1,87 @@
+.skeleton {
+  display: inline-block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    #e3e9e7 0%,
+    #f4fbf9 45%,
+    #eff5f3 55%,
+    #e3e9e7 100%
+  );
+  background-size: 220% 100%;
+  animation: m3Shimmer 1.4s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+.circle {
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.pill {
+  border-radius: 9999px;
+}
+
+.card {
+  border-radius: 16px;
+  background-color: #ffffff;
+  border: 1px solid rgba(190, 201, 200, 0.55);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.queueRow {
+  border-radius: 16px;
+  background-color: #eff5f3;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rowLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.colText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.rowBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pillRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@keyframes m3Shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: #e3e9e7;
+  }
+}

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, Search } from 'lucide-react';
 import { searchPatients } from '@/lib/api';
+import { PatientCardSkeleton } from '@/components/Skeleton';
 import styles from './patients.module.css';
 
 function formatIndianPhone(digits) {
@@ -81,7 +82,9 @@ export default function PatientsPage() {
       </header>
 
       {isLoading ? (
-        <div className={styles.emptyBox}>Loading patient records...</div>
+        <div className={styles.grid} role="status" aria-label="Loading patients">
+          <PatientCardSkeleton count={6} />
+        </div>
       ) : patients.length === 0 ? (
         <div className={styles.emptyBox}>
           No matching patient profiles found.

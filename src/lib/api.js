@@ -64,11 +64,13 @@ export function getPatientsByPhone(phone) {
   return apiFetch(`/clinic/patients?phone=${encodeURIComponent(phone)}`);
 }
 
-export function searchPatients(search = '') {
-  const qs = search.trim()
-    ? `?search=${encodeURIComponent(search.trim())}`
-    : '';
-  return apiFetch(`/clinic/patients${qs}`);
+export function searchPatients(search = '', { page = 1, limit } = {}) {
+  const params = new URLSearchParams();
+  if (search.trim()) params.set('search', search.trim());
+  if (page && page > 1) params.set('page', String(page));
+  if (limit) params.set('limit', String(limit));
+  const qs = params.toString();
+  return apiFetch(`/clinic/patients${qs ? `?${qs}` : ''}`);
 }
 
 export function getVisitByAppointment(appointmentId) {

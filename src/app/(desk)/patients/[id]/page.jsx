@@ -4,11 +4,20 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
+  AlertCircle,
   AlertTriangle,
   ArrowLeft,
   BadgeCheck,
   Banknote,
+  CalendarCheck,
+  CalendarPlus,
+  CheckCircle2,
+  Droplets,
   FileText,
+  Printer,
+  Receipt,
+  ShieldCheck,
+  Stethoscope,
 } from 'lucide-react';
 import {
   getAppointments,
@@ -17,6 +26,7 @@ import {
   searchPatients,
 } from '@/lib/api';
 import BillingSideSheet from '@/components/BillingSideSheet';
+import { Skeleton } from '@/components/Skeleton';
 import Snackbar from '@/components/Snackbar';
 import styles from './history.module.css';
 
@@ -73,7 +83,7 @@ function PatientHistoryContent() {
         setBills(billsRes?.bills || []);
 
         const visitEntries = await Promise.all(
-          apptList.slice(0, 6).map(async (appt) => {
+          apptList.slice(0, 8).map(async (appt) => {
             try {
               const vRes = await getVisitByAppointment(appt._id);
               return [appt._id, vRes?.visit || null];
@@ -139,9 +149,61 @@ function PatientHistoryContent() {
 
   if (isLoading) {
     return (
-      <div className={styles.container}>
-        <div className={styles.emptyCard}>
-          Loading patient clinical history and billing...
+      <div
+        className={styles.container}
+        role="status"
+        aria-label="Loading patient clinical history"
+      >
+        <div className={styles.profileCard}>
+          <div className={styles.profileLeft} style={{ flex: 1 }}>
+            <Skeleton variant="circle" width={72} height={72} />
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                flex: 1,
+                maxWidth: '420px',
+              }}
+            >
+              <Skeleton width="55%" height={26} />
+              <Skeleton width="85%" height={14} />
+            </div>
+          </div>
+          <div className={styles.alertsRow}>
+            <Skeleton variant="pill" width={120} height={28} />
+            <Skeleton variant="pill" width={132} height={28} />
+          </div>
+        </div>
+        <div className={styles.kpiGrid}>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className={styles.kpiCard}>
+              <Skeleton variant="rect" width={44} height={44} />
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px',
+                  flex: 1,
+                }}
+              >
+                <Skeleton width="60%" height={12} />
+                <Skeleton width="75%" height={20} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className={styles.timelineTrack}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={styles.timelineEntry}>
+              <span className={styles.timelineDot} aria-hidden="true" />
+              <div className={styles.visitCard}>
+                <Skeleton width={140} height={14} />
+                <Skeleton width="55%" height={20} />
+                <Skeleton width="100%" height={48} />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -168,12 +230,22 @@ function PatientHistoryContent() {
   return (
     <>
       <div className={styles.container}>
-        <Link href="/patients" className={styles.backLink}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          <span>All Patients</span>
-        </Link>
+        {/* Top Breadcrumb & Action Row */}
+        <div className={styles.topBarRow}>
+          <Link href="/patients" className={styles.backLink}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>All Patients</span>
+          </Link>
 
-        {/* Top Profile Banner Card */}
+          <div className={styles.topActions}>
+            <Link href="/booking" className={styles.secondaryLinkBtn}>
+              <CalendarPlus size={16} aria-hidden="true" />
+              <span>New Walk-In Booking</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Hero Profile Banner Card */}
         <section aria-label="Patient profile">
           <article className={styles.profileCard}>
             <div className={styles.profileLeft}>
@@ -186,6 +258,12 @@ function PatientHistoryContent() {
                     <BadgeCheck size={14} aria-hidden="true" />
                     <span>+91 {formatIndianPhone(patient.phone)}</span>
                   </span>
+                  {patient.bloodGroup ? (
+                    <span className={styles.bloodPill}>
+                      <Droplets size={13} aria-hidden="true" />
+                      <span>{patient.bloodGroup}</span>
+                    </span>
+                  ) : null}
                 </div>
                 <p className={styles.profileSubtitle}>
                   {patient.age} yrs • {patient.gender} • {patient.relation} •
@@ -200,19 +278,20 @@ function PatientHistoryContent() {
               <div className={styles.alertsRow}>
                 {chronicConditions.map((cond) => (
                   <span key={cond} className={styles.alertPill}>
-                    <FileText size={16} aria-hidden="true" />
+                    <FileText size={15} aria-hidden="true" />
                     <span>{cond}</span>
                   </span>
                 ))}
                 {allergies.map((allergy) => (
                   <span key={allergy} className={styles.alertPill}>
-                    <AlertTriangle size={16} aria-hidden="true" />
+                    <AlertTriangle size={15} aria-hidden="true" />
                     <span>{allergy}</span>
                   </span>
                 ))}
                 {chronicConditions.length === 0 && allergies.length === 0 ? (
                   <span className={styles.noAlertsPill}>
-                    No known medical alerts
+                    <ShieldCheck size={15} aria-hidden="true" />
+                    <span>No known medical alerts</span>
                   </span>
                 ) : null}
               </div>
@@ -220,49 +299,147 @@ function PatientHistoryContent() {
           </article>
         </section>
 
-        {/* M3 Primary Tabs + Content */}
+        {/* 4-Card KPI Summary Strip */}
+        <section aria-label="Patient summary" className={styles.kpiGrid}>
+          <div className={styles.kpiCard}>
+            <div className={`${styles.kpiIconBox} ${styles.kpiIconTeal}`}>
+              <CalendarCheck size={20} aria-hidden="true" />
+            </div>
+            <div className={styles.kpiContent}>
+              <span className={styles.kpiLabel}>Total Visits</span>
+              <span className={styles.kpiValue}>{appointments.length}</span>
+            </div>
+          </div>
+
+          <div className={styles.kpiCard}>
+            <div className={`${styles.kpiIconBox} ${styles.kpiIconNeutral}`}>
+              <Receipt size={20} aria-hidden="true" />
+            </div>
+            <div className={styles.kpiContent}>
+              <span className={styles.kpiLabel}>Total Billed</span>
+              <span className={styles.kpiValue}>
+                ₹{billingSummary.totalBilled.toLocaleString('en-IN')}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.kpiCard}>
+            <div className={`${styles.kpiIconBox} ${styles.kpiIconGreen}`}>
+              <CheckCircle2 size={20} aria-hidden="true" />
+            </div>
+            <div className={styles.kpiContent}>
+              <span className={styles.kpiLabel}>Total Paid</span>
+              <span className={`${styles.kpiValue} ${styles.kpiValueGreen}`}>
+                ₹{billingSummary.totalPaid.toLocaleString('en-IN')}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.kpiCard}>
+            <div
+              className={`${styles.kpiIconBox} ${
+                billingSummary.totalDue > 0
+                  ? styles.kpiIconDue
+                  : styles.kpiIconGreen
+              }`}
+            >
+              {billingSummary.totalDue > 0 ? (
+                <AlertCircle size={20} aria-hidden="true" />
+              ) : (
+                <ShieldCheck size={20} aria-hidden="true" />
+              )}
+            </div>
+            <div className={styles.kpiContent}>
+              <span className={styles.kpiLabel}>Balance Due</span>
+              <span
+                className={`${styles.kpiValue} ${
+                  billingSummary.totalDue > 0
+                    ? styles.kpiValueDue
+                    : styles.kpiValueGreen
+                }`}
+              >
+                ₹{billingSummary.totalDue.toLocaleString('en-IN')}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* M3 Tabs + Active Content */}
         <section
           aria-label="Clinical records and billing"
           className={styles.recordsSection}
         >
-          <div
-            role="tablist"
-            aria-label="Patient history and billing"
-            className={styles.tabList}
-          >
-            <button
-              type="button"
-              role="tab"
-              id="tab-history"
-              aria-selected={activeTab === 'history'}
-              aria-controls="panel-history"
-              onClick={() => setActiveTab('history')}
-              className={`${styles.tabBtn} ${
-                activeTab === 'history' ? styles.tabBtnActive : ''
-              }`}
+          <div className={styles.tabBarWrap}>
+            <div
+              role="tablist"
+              aria-label="Patient history and billing"
+              className={styles.tabList}
             >
-              Disease &amp; Visit History
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="tab-billing"
-              aria-selected={activeTab === 'billing'}
-              aria-controls="panel-billing"
-              onClick={() => setActiveTab('billing')}
-              className={`${styles.tabBtn} ${
-                activeTab === 'billing' ? styles.tabBtnActive : ''
-              }`}
-            >
-              Bills &amp; Dues (
-              {billingSummary.totalDue > 0
-                ? `₹${billingSummary.totalDue.toLocaleString('en-IN')} Due`
-                : 'Cleared'}
-              )
-            </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-history"
+                aria-selected={activeTab === 'history'}
+                aria-controls="panel-history"
+                onClick={() => setActiveTab('history')}
+                className={`${styles.tabBtn} ${
+                  activeTab === 'history' ? styles.tabBtnActive : ''
+                }`}
+              >
+                <span>Disease &amp; Visit History</span>
+                <span
+                  className={`${styles.tabCount} ${
+                    activeTab === 'history' ? styles.tabCountActive : ''
+                  }`}
+                >
+                  {appointments.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                id="tab-billing"
+                aria-selected={activeTab === 'billing'}
+                aria-controls="panel-billing"
+                onClick={() => setActiveTab('billing')}
+                className={`${styles.tabBtn} ${
+                  activeTab === 'billing' ? styles.tabBtnActive : ''
+                }`}
+              >
+                <span>Bills &amp; Dues</span>
+                {billingSummary.totalDue > 0 ? (
+                  <span className={styles.tabDueBadge}>
+                    ₹{billingSummary.totalDue.toLocaleString('en-IN')} Due
+                  </span>
+                ) : (
+                  <span
+                    className={`${styles.tabCount} ${
+                      activeTab === 'billing' ? styles.tabCountActive : ''
+                    }`}
+                  >
+                    {bills.length}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {activeTab === 'billing' && billingSummary.totalDue > 0 ? (
+              <button
+                type="button"
+                onClick={handleCollectDue}
+                className={styles.collectBtn}
+                style={{ marginBottom: '8px' }}
+              >
+                <Banknote size={18} aria-hidden="true" />
+                <span>
+                  Collect ₹{billingSummary.totalDue.toLocaleString('en-IN')} Due
+                </span>
+              </button>
+            ) : null}
           </div>
 
-          {/* Visit Timeline Cards */}
+          {/* Visit Timeline Tab Panel */}
           {activeTab === 'history' ? (
             <div
               id="panel-history"
@@ -283,7 +460,7 @@ function PatientHistoryContent() {
                   No clinical visits recorded for this patient yet.
                 </div>
               ) : (
-                <div className={styles.timelineGrid}>
+                <div className={styles.timelineTrack}>
                   {appointments.map((appt) => {
                     const visit = visitMap[appt._id];
                     const tokenPadded = String(appt.tokenNumber ?? 0).padStart(
@@ -291,170 +468,243 @@ function PatientHistoryContent() {
                       '0'
                     );
                     const doctorName = appt.doctorId?.name || 'Doctor';
+                    const statusClass =
+                      appt.status === 'Completed'
+                        ? styles.visitStatusCompleted
+                        : appt.status === 'In-Consultation'
+                          ? styles.visitStatusActive
+                          : styles.visitStatusWaiting;
+
+                    const vitals = visit?.vitals;
+                    const hasVitals =
+                      vitals &&
+                      (vitals.bloodPressure ||
+                        vitals.temperatureF ||
+                        vitals.pulseBpm ||
+                        vitals.weightKg);
 
                     return (
-                      <article key={appt._id} className={styles.visitCard}>
-                        <div className={styles.visitTop}>
-                          <div className={styles.visitMetaRow}>
-                            <span className={styles.visitDate}>
-                              {formatVisitDate(appt.appointmentDate)}
-                            </span>
-                            <span className={styles.tokenBadge}>
-                              Token #{tokenPadded}
+                      <div key={appt._id} className={styles.timelineEntry}>
+                        <span
+                          className={styles.timelineDot}
+                          aria-hidden="true"
+                        />
+                        <article className={styles.visitCard}>
+                          <div className={styles.visitHeader}>
+                            <div className={styles.visitDateGroup}>
+                              <span className={styles.visitDate}>
+                                {formatVisitDate(appt.appointmentDate)}
+                              </span>
+                              <span className={styles.tokenBadge}>
+                                Token #{tokenPadded}
+                              </span>
+                            </div>
+                            <span
+                              className={`${styles.visitStatusPill} ${statusClass}`}
+                            >
+                              {appt.status}
                             </span>
                           </div>
+
                           <h4 className={styles.visitTitle}>
                             {appt.chiefComplaint || 'General Consultation'}
                           </h4>
-                          <p className={styles.visitDiagnosis}>
-                            Diagnosis:{' '}
-                            {visit?.diagnosis ||
-                              `${appt.status} • ${doctorName}`}
-                          </p>
-                        </div>
 
-                        <div className={styles.visitNotesBox}>
-                          {visit?.clinicalNotes ||
-                            `Attended by ${doctorName}. Status: ${appt.status}.`}
-                        </div>
-                      </article>
+                          <div className={styles.visitMetaLine}>
+                            <span className={styles.visitMetaItem}>
+                              <Stethoscope size={14} aria-hidden="true" />
+                              <span>{doctorName}</span>
+                            </span>
+                            {visit?.diagnosis ? (
+                              <span className={styles.visitMetaItem}>
+                                <FileText size={14} aria-hidden="true" />
+                                <span>Diagnosis: {visit.diagnosis}</span>
+                              </span>
+                            ) : null}
+                          </div>
+
+                          {hasVitals ? (
+                            <div className={styles.vitalsRow}>
+                              {vitals.bloodPressure ? (
+                                <span className={styles.vitalChip}>
+                                  BP: {vitals.bloodPressure}
+                                </span>
+                              ) : null}
+                              {vitals.temperatureF ? (
+                                <span className={styles.vitalChip}>
+                                  Temp: {vitals.temperatureF}°F
+                                </span>
+                              ) : null}
+                              {vitals.pulseBpm ? (
+                                <span className={styles.vitalChip}>
+                                  Pulse: {vitals.pulseBpm} bpm
+                                </span>
+                              ) : null}
+                              {vitals.weightKg ? (
+                                <span className={styles.vitalChip}>
+                                  Weight: {vitals.weightKg} kg
+                                </span>
+                              ) : null}
+                            </div>
+                          ) : null}
+
+                          <div className={styles.visitNotesBox}>
+                            {visit?.clinicalNotes ||
+                              `Attended by ${doctorName}. Appointment status: ${appt.status}.`}
+                          </div>
+                        </article>
+                      </div>
                     );
                   })}
                 </div>
               )}
             </div>
-          ) : null}
-
-          {/* Billing & Invoice Ledger */}
-          <div
-            id="panel-billing"
-            role="tabpanel"
-            aria-labelledby="tab-billing"
-            className={styles.panel}
-          >
-            <div className={styles.panelHeader}>
-              <div>
-                <h3 className={styles.sectionHeading}>
-                  Billing &amp; Invoice Ledger
-                </h3>
-                <p className={styles.sectionCount}>
-                  Total billed ₹
-                  {billingSummary.totalBilled.toLocaleString('en-IN')} • Paid ₹
-                  {billingSummary.totalPaid.toLocaleString('en-IN')} •
-                  Outstanding balance ₹
-                  {billingSummary.totalDue.toLocaleString('en-IN')}
-                </p>
+          ) : (
+            /* Billing & Invoice Ledger Tab Panel */
+            <div
+              id="panel-billing"
+              role="tabpanel"
+              aria-labelledby="tab-billing"
+              className={styles.panel}
+            >
+              <div className={styles.panelHeader}>
+                <div>
+                  <h3 className={styles.sectionHeading}>
+                    Billing &amp; Invoice Ledger
+                  </h3>
+                  <p className={styles.sectionCount}>
+                    Total billed ₹
+                    {billingSummary.totalBilled.toLocaleString('en-IN')} • Paid
+                    ₹{billingSummary.totalPaid.toLocaleString('en-IN')} •
+                    Outstanding balance ₹
+                    {billingSummary.totalDue.toLocaleString('en-IN')}
+                  </p>
+                </div>
               </div>
 
-              {billingSummary.totalDue > 0 ? (
-                <button
-                  type="button"
-                  onClick={handleCollectDue}
-                  className={styles.collectBtn}
-                >
-                  <Banknote size={18} aria-hidden="true" />
-                  <span>
-                    Collect ₹{billingSummary.totalDue.toLocaleString('en-IN')}{' '}
-                    Due
-                  </span>
-                </button>
-              ) : null}
-            </div>
-
-            <div className={styles.tableWrapper}>
-              <table className={styles.table}>
-                <thead className={styles.thead}>
-                  <tr>
-                    <th scope="col" className={styles.th}>
-                      Invoice ID
-                    </th>
-                    <th scope="col" className={styles.th}>
-                      Treatment Items
-                    </th>
-                    <th scope="col" className={`${styles.th} ${styles.thRight}`}>
-                      Total (₹)
-                    </th>
-                    <th scope="col" className={`${styles.th} ${styles.thRight}`}>
-                      Paid (₹)
-                    </th>
-                    <th scope="col" className={`${styles.th} ${styles.thRight}`}>
-                      Balance Due (₹)
-                    </th>
-                    <th scope="col" className={styles.th}>
-                      Payment Mode
-                    </th>
-                    <th scope="col" className={styles.th}>
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bills.length === 0 ? (
+              <div className={styles.tableWrapper}>
+                <table className={styles.table}>
+                  <thead className={styles.thead}>
                     <tr>
-                      <td colSpan={7} className={styles.emptyCard}>
-                        No invoices generated for this patient yet.
-                      </td>
+                      <th scope="col" className={styles.th}>
+                        Invoice ID
+                      </th>
+                      <th scope="col" className={styles.th}>
+                        Treatment Items
+                      </th>
+                      <th
+                        scope="col"
+                        className={`${styles.th} ${styles.thRight}`}
+                      >
+                        Total (₹)
+                      </th>
+                      <th
+                        scope="col"
+                        className={`${styles.th} ${styles.thRight}`}
+                      >
+                        Paid (₹)
+                      </th>
+                      <th
+                        scope="col"
+                        className={`${styles.th} ${styles.thRight}`}
+                      >
+                        Balance (₹)
+                      </th>
+                      <th scope="col" className={styles.th}>
+                        Mode
+                      </th>
+                      <th scope="col" className={styles.th}>
+                        Status
+                      </th>
+                      <th
+                        scope="col"
+                        className={`${styles.th} ${styles.thRight}`}
+                      >
+                        Receipt
+                      </th>
                     </tr>
-                  ) : (
-                    bills.map((bill) => {
-                      const grandTotal = Number(bill.grandTotal ?? 0);
-                      const isPaid = bill.paymentStatus === 'Paid';
-                      const isPartial = bill.paymentStatus === 'Partially Paid';
-                      const paidAmt = isPaid ? grandTotal : 0;
-                      const dueAmt = Math.max(0, grandTotal - paidAmt);
-                      const itemSummary =
-                        bill.items?.map((i) => i.description).join(', ') ||
-                        'Clinical Consultation';
+                  </thead>
+                  <tbody>
+                    {bills.length === 0 ? (
+                      <tr>
+                        <td colSpan={8} className={styles.emptyCard}>
+                          No invoices generated for this patient yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      bills.map((bill) => {
+                        const grandTotal = Number(bill.grandTotal ?? 0);
+                        const isPaid = bill.paymentStatus === 'Paid';
+                        const isPartial =
+                          bill.paymentStatus === 'Partially Paid';
+                        const paidAmt = isPaid ? grandTotal : 0;
+                        const dueAmt = Math.max(0, grandTotal - paidAmt);
+                        const itemSummary =
+                          bill.items?.map((i) => i.description).join(', ') ||
+                          'Clinical Consultation';
 
-                      return (
-                        <tr key={bill._id} className={styles.tr}>
-                          <td className={`${styles.td} ${styles.tdInvoice}`}>
-                            {bill.invoiceNumber}
-                          </td>
-                          <td className={styles.td}>{itemSummary}</td>
-                          <td className={`${styles.td} ${styles.tdRight}`}>
-                            ₹{grandTotal.toLocaleString('en-IN')}
-                          </td>
-                          <td className={`${styles.td} ${styles.tdRight}`}>
-                            ₹{paidAmt.toLocaleString('en-IN')}
-                          </td>
-                          <td
-                            className={`${styles.td} ${
-                              dueAmt > 0 ? styles.tdDue : styles.tdRight
-                            }`}
-                          >
-                            ₹{dueAmt.toLocaleString('en-IN')}
-                          </td>
-                          <td className={`${styles.td} ${styles.tdMuted}`}>
-                            {bill.paymentMethod && bill.paymentMethod !== 'None'
-                              ? bill.paymentMethod
-                              : '—'}
-                          </td>
-                          <td className={styles.td}>
-                            <span
-                              className={
-                                isPaid
-                                  ? styles.badgePaid
-                                  : isPartial
-                                    ? styles.badgePartial
-                                    : styles.badgeUnpaid
-                              }
+                        return (
+                          <tr key={bill._id} className={styles.tr}>
+                            <td className={`${styles.td} ${styles.tdInvoice}`}>
+                              {bill.invoiceNumber}
+                            </td>
+                            <td className={styles.td}>{itemSummary}</td>
+                            <td className={`${styles.td} ${styles.tdRight}`}>
+                              ₹{grandTotal.toLocaleString('en-IN')}
+                            </td>
+                            <td className={`${styles.td} ${styles.tdRight}`}>
+                              ₹{paidAmt.toLocaleString('en-IN')}
+                            </td>
+                            <td
+                              className={`${styles.td} ${
+                                dueAmt > 0 ? styles.tdDue : styles.tdRight
+                              }`}
                             >
-                              {isPaid
-                                ? 'PAID'
-                                : isPartial
-                                  ? 'PARTIAL'
-                                  : 'UNPAID'}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+                              ₹{dueAmt.toLocaleString('en-IN')}
+                            </td>
+                            <td className={`${styles.td} ${styles.tdMuted}`}>
+                              {bill.paymentMethod &&
+                              bill.paymentMethod !== 'None'
+                                ? bill.paymentMethod
+                                : '—'}
+                            </td>
+                            <td className={styles.td}>
+                              <span
+                                className={
+                                  isPaid
+                                    ? styles.badgePaid
+                                    : isPartial
+                                      ? styles.badgePartial
+                                      : styles.badgeUnpaid
+                                }
+                              >
+                                {isPaid
+                                  ? 'PAID'
+                                  : isPartial
+                                    ? 'PARTIAL'
+                                    : 'UNPAID'}
+                              </span>
+                            </td>
+                            <td className={`${styles.td} ${styles.tdRight}`}>
+                              <Link
+                                href={`/print/${bill._id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.printLinkBtn}
+                              >
+                                <Printer size={14} aria-hidden="true" />
+                                <span>Print</span>
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          )}
         </section>
       </div>
 

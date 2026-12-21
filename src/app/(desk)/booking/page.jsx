@@ -11,6 +11,8 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   ExternalLink,
   History,
@@ -28,11 +30,19 @@ import {
   getBills,
   getDoctors,
   getPatientsByPhone,
+  searchPatients,
   sendOtp,
   verifyOtp,
 } from '@/lib/api';
 import FamilyMemberPane from '@/components/FamilyMemberPane';
+import {
+  FamilyCardSkeleton,
+  HistoryStripSkeleton,
+  QueueItemSkeleton,
+  Skeleton,
+} from '@/components/Skeleton';
 import Snackbar from '@/components/Snackbar';
+import useDebounce from '@/hooks/useDebounce';
 import styles from './booking.module.css';
 
 const MAX_FAMILY_SLOTS = 4;
@@ -73,6 +83,24 @@ function formatIndianMobile(digits) {
   return `${digits.slice(0, 5)} ${digits.slice(5)}`;
 }
 
+function renderHighlightedPhone(phone, queryDigits, highlightClass) {
+  const digits = normalizePhone(phone);
+  if (!queryDigits || !digits.includes(queryDigits)) {
+    return `+91 ${formatIndianMobile(digits)}`;
+  }
+  const matchIdx = digits.indexOf(queryDigits);
+  const before = digits.slice(0, matchIdx);
+  const match = digits.slice(matchIdx, matchIdx + queryDigits.length);
+  const after = digits.slice(matchIdx + queryDigits.length);
+  return (
+    <>
+      +91 {before}
+      <mark className={highlightClass}>{match}</mark>
+      {after}
+    </>
+  );
+}
+
 function getTodayIsoDate() {
   const now = new Date();
   const y = now.getFullYear();
@@ -83,7 +111,20 @@ function getTodayIsoDate() {
 
 export default function BookingPage() {
   const [phoneInput, setPhoneInput] = useState('');
+  const debouncedPhoneInput = useDebounce(phoneInput, 350);
   const [checkedPhone, setCheckedPhone] = useState('');
+  const [phoneSuggestions, setPhoneSuggestions] = useState([]);
+  const [suggestionPagination, setSuggestionPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: 5,
+    totalPages: 1,
+  });
+  const [suggestionPage, setSuggestionPage] = useState(1);
+  const [isSearchingSuggestions, setIsSearchingSuggestions] = useState(false);
+  const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
+  const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
+  const phoneSearchRef = useRef(null);
   const [isOtpVerified, setIsOtpVerified] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpInput, setOtpInput] = useState('');
@@ -105,6 +146,7 @@ export default function BookingPage() {
   const doctorDropdownRef = useRef(null);
   const [chiefComplaint, setChiefComplaint] = useState('');
   const [queueAppointments, setQueueAppointments] = useState([]);
+  const [isLoadingQueue, setIsLoadingQueue] = useState(true);
 
   const [isCheckingPhone, setIsCheckingPhone] = useState(false);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
@@ -147,6 +189,11 @@ export default function BookingPage() {
     };
   }, [isDoctorMenuOpen]);
 
+  const isLoadingHistory = Boolean(
+    selectedPatientId &&
+      !isAddingMember &&
+      historyState.patientId !== selectedPatientId
+  );
   const recentVisits =
     selectedPatientId && historyState.patientId === selectedPatientId
       ? historyState.visits
@@ -194,6 +241,10 @@ export default function BookingPage() {
         setQueueAppointments(queueRes?.appointments || []);
       } catch {
         // Initial load may fail if server is offline or unauthenticated; keep UI responsive
+      } finally {
+        if (!cancelled) {
+          setIsLoadingQueue(false);
+        }
       }
     })();
 
@@ -245,6 +296,139 @@ export default function BookingPage() {
       cancelled = true;
     };
   }, [selectedPatientId, isAddingMember]);
+
+  // Close phone suggestions dropdown on outside click or Escape
+  useEffect(() => {
+    if (!isSuggestionsOpen) return undefined;
+    const handleOutside = (event) => {
+      if (
+        phoneSearchRef.current &&
+        !phoneSearchRef.current.contains(event.target)
+      ) {
+        setIsSuggestionsOpen(false);
+      }
+    };
+    const handleKey = (event) => {
+      if (event.key === 'Escape') {
+        setIsSuggestionsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [isSuggestionsOpen]);
+
+  // Google-style paginated typeahead search from 4 to 10 digits
+  useEffect(() => {
+    const digits = normalizePhone(debouncedPhoneInput);
+    if (digits.length < 4) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    (async () => {
+      setIsSearchingSuggestions(true);
+      try {
+        const res = await searchPatients(digits, {
+          page: suggestionPage,
+          limit: 5,
+        });
+        if (cancelled) return;
+        setPhoneSuggestions(res?.patients || []);
+        setSuggestionPagination(
+          res?.pagination || {
+            total: (res?.patients || []).length,
+            page: suggestionPage,
+            limit: 5,
+            totalPages: 1,
+          }
+        );
+        setIsSuggestionsOpen(true);
+      } catch {
+        if (!cancelled) {
+          setPhoneSuggestions([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsSearchingSuggestions(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedPhoneInput, suggestionPage]);
+
+  const handleSelectSuggestion = async (patient) => {
+    const digits = normalizePhone(patient.phone);
+    setPhoneInput(digits);
+    setIsSuggestionsOpen(false);
+    setSuggestionPage(1);
+    setBookingError('');
+    setIsAddingMember(false);
+    setOtpSent(false);
+    setOtpInput('');
+    setDevOtpHint('');
+    setIsCheckingPhone(true);
+
+    try {
+      const res = await getPatientsByPhone(digits);
+      const list = res?.patients || [];
+      setCheckedPhone(digits);
+      setFamilyMembers(list);
+      setSelectedPatientId(patient._id || list[0]?._id || '');
+      setIsOtpVerified(false);
+    } catch (err) {
+      setBookingError(err.message || 'Failed to load family profiles.');
+    } finally {
+      setIsCheckingPhone(false);
+    }
+  };
+
+  // Auto-lookup family profiles from DB when a debounced 10-digit mobile number is entered
+  useEffect(() => {
+    const digits = normalizePhone(debouncedPhoneInput);
+    if (digits.length !== 10 || digits === checkedPhone) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    (async () => {
+      setIsCheckingPhone(true);
+      setBookingError('');
+      setIsAddingMember(false);
+      setOtpSent(false);
+      setOtpInput('');
+      setDevOtpHint('');
+
+      try {
+        const res = await getPatientsByPhone(digits);
+        if (cancelled) return;
+        const list = res?.patients || [];
+        setCheckedPhone(digits);
+        setFamilyMembers(list);
+        setSelectedPatientId(list[0]?._id || '');
+        setIsOtpVerified(false);
+        setIsSuggestionsOpen(false);
+      } catch (err) {
+        if (!cancelled) {
+          setBookingError(err.message || 'Failed to look up mobile number.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsCheckingPhone(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedPhoneInput, checkedPhone]);
 
   const handleCheckNumber = async () => {
     setBookingError('');
@@ -448,40 +632,258 @@ export default function BookingPage() {
               </div>
             ) : (
               <div className={styles.phoneRow}>
-                <label className={styles.fieldGroup}>
-                  <span className={styles.fieldLabel}>
-                    Registered Mobile Number
-                  </span>
-                  <div className={styles.phoneInputBox}>
-                    <span aria-hidden="true" className={styles.phonePrefix}>
-                      +91
+                <div ref={phoneSearchRef} className={styles.phoneSearchWrap}>
+                  <label className={styles.fieldGroup}>
+                    <span className={styles.fieldLabel}>
+                      Registered Mobile Number
                     </span>
-                    <input
-                      id="mobile-input"
-                      type="number"
-                      min="0"
-                      value={phoneInput}
-                      onChange={(e) => {
-                        const digits = e.target.value
-                          .replace(/\D/g, '')
-                          .slice(0, 10);
-                        setPhoneInput(digits);
-                      }}
-                      onKeyDown={(e) => {
-                        if (['e', 'E', '+', '-', '.'].includes(e.key)) {
-                          e.preventDefault();
-                        }
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleCheckNumber();
-                        }
-                      }}
-                      inputMode="numeric"
-                      placeholder="10-digit mobile number"
-                      className={styles.phoneInput}
-                    />
-                  </div>
-                </label>
+                    <div className={styles.phoneInputBox}>
+                      <span aria-hidden="true" className={styles.phonePrefix}>
+                        +91
+                      </span>
+                      <input
+                        id="mobile-input"
+                        type="number"
+                        min="0"
+                        value={phoneInput}
+                        onFocus={() => {
+                          if (
+                            normalizePhone(phoneInput).length >= 4 &&
+                            phoneSuggestions.length > 0
+                          ) {
+                            setIsSuggestionsOpen(true);
+                          }
+                        }}
+                        onChange={(e) => {
+                          const digits = e.target.value
+                            .replace(/\D/g, '')
+                            .slice(0, 10);
+                          setPhoneInput(digits);
+                          setSuggestionPage(1);
+                          if (digits.length < 4) {
+                            setIsSuggestionsOpen(false);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (['e', 'E', '+', '-', '.'].includes(e.key)) {
+                            e.preventDefault();
+                          }
+                          if (
+                            isSuggestionsOpen &&
+                            phoneSuggestions.length > 0
+                          ) {
+                            if (e.key === 'ArrowDown') {
+                              e.preventDefault();
+                              setActiveSuggestionIdx((prev) =>
+                                prev < phoneSuggestions.length - 1 ? prev + 1 : 0
+                              );
+                              return;
+                            }
+                            if (e.key === 'ArrowUp') {
+                              e.preventDefault();
+                              setActiveSuggestionIdx((prev) =>
+                                prev > 0 ? prev - 1 : phoneSuggestions.length - 1
+                              );
+                              return;
+                            }
+                            if (e.key === 'Enter' && activeSuggestionIdx >= 0) {
+                              e.preventDefault();
+                              const chosen =
+                                phoneSuggestions[activeSuggestionIdx];
+                              if (chosen) {
+                                handleSelectSuggestion(chosen);
+                                setActiveSuggestionIdx(-1);
+                              }
+                              return;
+                            }
+                          }
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            setIsSuggestionsOpen(false);
+                            handleCheckNumber();
+                          }
+                        }}
+                        inputMode="numeric"
+                        placeholder="Type 4–10 digits to search..."
+                        className={styles.phoneInput}
+                      />
+                    </div>
+                  </label>
+
+                  {isSuggestionsOpen && normalizePhone(phoneInput).length >= 4 ? (
+                    <div
+                      className={styles.suggestionsDropdown}
+                      role="listbox"
+                      aria-label="Matching mobile numbers"
+                    >
+                      <div className={styles.suggestionsHeader}>
+                        <span>
+                          {isSearchingSuggestions
+                            ? 'Searching clinic directory...'
+                            : `${suggestionPagination.total} matching patient${suggestionPagination.total === 1 ? '' : 's'}`}
+                        </span>
+                        <span className={styles.digitCountPill}>
+                          {normalizePhone(phoneInput).length} / 10 digits
+                        </span>
+                      </div>
+
+                      <div className={styles.digitProgressTrack} aria-hidden="true">
+                        <div
+                          className={styles.digitProgressFill}
+                          style={{
+                            width: `${(normalizePhone(phoneInput).length / 10) * 100}%`,
+                          }}
+                        />
+                      </div>
+
+                      {isSearchingSuggestions ? (
+                        <div
+                          className={styles.suggestionsList}
+                          role="status"
+                          aria-label="Searching database"
+                        >
+                          {[0, 1, 2].map((i) => (
+                            <div key={i} className={styles.suggestionSkeletonRow}>
+                              <div className={styles.suggestionLeft} style={{ flex: 1 }}>
+                                <Skeleton variant="circle" width={36} height={36} />
+                                <div className={styles.suggestionInfo} style={{ flex: 1, gap: '6px' }}>
+                                  <Skeleton width="48%" height={14} />
+                                  <Skeleton width="72%" height={12} />
+                                </div>
+                              </div>
+                              <Skeleton variant="pill" width={92} height={20} />
+                            </div>
+                          ))}
+                        </div>
+                      ) : phoneSuggestions.length === 0 ? (
+                        <div className={styles.suggestionsEmpty}>
+                          <Search
+                            size={20}
+                            style={{ color: 'var(--outline)' }}
+                            aria-hidden="true"
+                          />
+                          <p className={styles.suggestionsEmptyTitle}>
+                            No matching patients
+                          </p>
+                          <p>
+                            No records match &ldquo;{normalizePhone(phoneInput)}&rdquo;. Finish typing or press{' '}
+                            <strong>Check Number</strong> to register.
+                          </p>
+                        </div>
+                      ) : (
+                        <ul className={styles.suggestionsList}>
+                          {phoneSuggestions.map((patient, idx) => {
+                            const gInit = patient.gender
+                              ? patient.gender[0].toUpperCase()
+                              : '';
+                            const avatarInit = (patient.fullName || 'P')
+                              .split(/\s+/)
+                              .map((part) => part[0])
+                              .join('')
+                              .slice(0, 2)
+                              .toUpperCase();
+                            const isActiveRow = idx === activeSuggestionIdx;
+
+                            return (
+                              <li key={patient._id}>
+                                <button
+                                  type="button"
+                                  role="option"
+                                  aria-selected={
+                                    isActiveRow ||
+                                    selectedPatientId === patient._id
+                                  }
+                                  onMouseEnter={() => setActiveSuggestionIdx(idx)}
+                                  onClick={() => {
+                                    setActiveSuggestionIdx(-1);
+                                    handleSelectSuggestion(patient);
+                                  }}
+                                  className={`${styles.suggestionItem} ${
+                                    isActiveRow ? styles.suggestionItemActive : ''
+                                  }`}
+                                >
+                                  <span className={styles.suggestionLeft}>
+                                    <span
+                                      className={styles.suggestionAvatar}
+                                      aria-hidden="true"
+                                    >
+                                      {avatarInit}
+                                    </span>
+                                    <span className={styles.suggestionInfo}>
+                                      <span className={styles.suggestionPhone}>
+                                        {renderHighlightedPhone(
+                                          patient.phone,
+                                          normalizePhone(phoneInput),
+                                          styles.phoneMatch
+                                        )}
+                                      </span>
+                                      <span className={styles.suggestionMeta}>
+                                        {patient.fullName} • {patient.relation} •{' '}
+                                        {patient.age}
+                                        {gInit}
+                                      </span>
+                                    </span>
+                                  </span>
+                                  <span className={styles.suggestionRight}>
+                                    <span className={styles.suggestionUhid}>
+                                      {patient.uhid}
+                                    </span>
+                                    <ChevronRight
+                                      size={16}
+                                      className={styles.suggestionArrow}
+                                      aria-hidden="true"
+                                    />
+                                  </span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+
+                      {suggestionPagination.totalPages > 1 ? (
+                        <div className={styles.suggestionsFooter}>
+                          <span className={styles.pageInfo}>
+                            Page {suggestionPagination.page} of{' '}
+                            {suggestionPagination.totalPages}
+                          </span>
+                          <div className={styles.pageBtns}>
+                            <button
+                              type="button"
+                              disabled={suggestionPage <= 1 || isSearchingSuggestions}
+                              onClick={() =>
+                                setSuggestionPage((prev) => Math.max(1, prev - 1))
+                              }
+                              className={styles.pageBtn}
+                            >
+                              <ChevronLeft size={14} aria-hidden="true" />
+                              <span>Prev</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={
+                                suggestionPage >= suggestionPagination.totalPages ||
+                                isSearchingSuggestions
+                              }
+                              onClick={() =>
+                                setSuggestionPage((prev) =>
+                                  Math.min(
+                                    suggestionPagination.totalPages,
+                                    prev + 1
+                                  )
+                                )
+                              }
+                              className={styles.pageBtn}
+                            >
+                              <span>Next</span>
+                              <ChevronRight size={14} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
 
                 <button
                   type="button"
@@ -588,7 +990,10 @@ export default function BookingPage() {
                   role="radiogroup"
                   aria-label="Select family member"
                 >
-                  {familyMembers.map((member) => {
+                  {isCheckingPhone ? (
+                    <FamilyCardSkeleton count={2} />
+                  ) : (
+                    familyMembers.map((member) => {
                     const isSelected =
                       !isAddingMember && selectedPatientId === member._id;
                     const genderInitial = member.gender
@@ -647,7 +1052,8 @@ export default function BookingPage() {
                         )}
                       </button>
                     );
-                  })}
+                  })
+                  )}
 
                   {/* Active Highlighted Slot Card when Supporting Pane is open */}
                   {isAddingMember ? (
@@ -723,33 +1129,37 @@ export default function BookingPage() {
                   </Link>
                 </div>
 
-                <div className={styles.historyBody}>
-                  <div className={styles.historyProblems}>
-                    {recentVisits.length > 0 ? (
-                      recentVisits.map((visit) => (
-                        <span key={visit._id} className={styles.problemPill}>
-                          {visit.chiefComplaint || 'General Consultation'}
+                {isLoadingHistory ? (
+                  <HistoryStripSkeleton />
+                ) : (
+                  <div className={styles.historyBody}>
+                    <div className={styles.historyProblems}>
+                      {recentVisits.length > 0 ? (
+                        recentVisits.map((visit) => (
+                          <span key={visit._id} className={styles.problemPill}>
+                            {visit.chiefComplaint || 'General Consultation'}
+                          </span>
+                        ))
+                      ) : (
+                        <span className={styles.problemPill}>
+                          No previous visits recorded
                         </span>
-                      ))
-                    ) : (
-                      <span className={styles.problemPill}>
-                        No previous visits recorded
-                      </span>
-                    )}
-                  </div>
+                      )}
+                    </div>
 
-                  <span
-                    className={
-                      unpaidBalance > 0
-                        ? styles.dueBadge
-                        : styles.clearedBadge
-                    }
-                  >
-                    {unpaidBalance > 0
-                      ? `Unpaid Balance: ₹${unpaidBalance}`
-                      : 'All Dues Cleared (₹0)'}
-                  </span>
-                </div>
+                    <span
+                      className={
+                        unpaidBalance > 0
+                          ? styles.dueBadge
+                          : styles.clearedBadge
+                      }
+                    >
+                      {unpaidBalance > 0
+                        ? `Unpaid Balance: ₹${unpaidBalance}`
+                        : 'All Dues Cleared (₹0)'}
+                    </span>
+                  </div>
+                )}
               </div>
             ) : null}
 
@@ -973,7 +1383,9 @@ export default function BookingPage() {
                 </Link>
               </header>
 
-              {queueAppointments.length === 0 ? (
+              {isLoadingQueue ? (
+                <QueueItemSkeleton count={4} />
+              ) : queueAppointments.length === 0 ? (
                 <div className={styles.emptyStateBox}>
                   <CalendarClock
                     size={20}
