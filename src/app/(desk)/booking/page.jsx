@@ -425,10 +425,19 @@ export default function BookingPage() {
                     </span>
                     <input
                       id="mobile-input"
-                      type="tel"
+                      type="number"
+                      min="0"
                       value={phoneInput}
-                      onChange={(e) => setPhoneInput(e.target.value)}
+                      onChange={(e) => {
+                        const digits = e.target.value
+                          .replace(/\D/g, '')
+                          .slice(0, 10);
+                        setPhoneInput(digits);
+                      }}
                       onKeyDown={(e) => {
+                        if (['e', 'E', '+', '-', '.'].includes(e.key)) {
+                          e.preventDefault();
+                        }
                         if (e.key === 'Enter') {
                           e.preventDefault();
                           handleCheckNumber();
@@ -509,11 +518,21 @@ export default function BookingPage() {
                     </div>
                     <div className={styles.otpControls}>
                       <input
-                        type="text"
+                        type="number"
+                        min="0"
                         inputMode="numeric"
-                        maxLength={6}
                         value={otpInput}
-                        onChange={(e) => setOtpInput(e.target.value)}
+                        onChange={(e) => {
+                          const digits = e.target.value
+                            .replace(/\D/g, '')
+                            .slice(0, 6);
+                          setOtpInput(digits);
+                        }}
+                        onKeyDown={(e) => {
+                          if (['e', 'E', '+', '-', '.'].includes(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
                         placeholder="6-digit OTP"
                         className={styles.otpInput}
                         aria-label="6-digit OTP"

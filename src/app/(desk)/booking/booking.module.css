@@ -194,6 +194,13 @@
   letter-spacing: 0.25px;
   color: var(--on-surface);
   font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+
+.phoneInput::-webkit-outer-spin-button,
+.phoneInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .phoneInput::placeholder {
@@ -380,6 +387,13 @@
   line-height: 20px;
   color: var(--on-surface);
   font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+
+.otpInput::-webkit-outer-spin-button,
+.otpInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .otpInput:focus {
