@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -8,13 +8,16 @@ import {
   ArrowRight,
   BadgeCheck,
   CalendarClock,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Circle,
   ExternalLink,
   History,
   MessageSquare,
   Search,
   Smartphone,
+  Stethoscope,
   Ticket,
   UserPlus,
   Users,
@@ -98,6 +101,8 @@ export default function BookingPage() {
 
   const [doctors, setDoctors] = useState([]);
   const [selectedDoctorId, setSelectedDoctorId] = useState('');
+  const [isDoctorMenuOpen, setIsDoctorMenuOpen] = useState(false);
+  const doctorDropdownRef = useRef(null);
   const [chiefComplaint, setChiefComplaint] = useState('');
   const [queueAppointments, setQueueAppointments] = useState([]);
 
@@ -113,6 +118,34 @@ export default function BookingPage() {
     () => familyMembers.find((m) => m._id === selectedPatientId) || null,
     [familyMembers, selectedPatientId]
   );
+
+  const selectedDoctor = useMemo(
+    () => doctors.find((d) => d._id === selectedDoctorId) || null,
+    [doctors, selectedDoctorId]
+  );
+
+  useEffect(() => {
+    if (!isDoctorMenuOpen) return undefined;
+    const handleOutsideClick = (event) => {
+      if (
+        doctorDropdownRef.current &&
+        !doctorDropdownRef.current.contains(event.target)
+      ) {
+        setIsDoctorMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsDoctorMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isDoctorMenuOpen]);
 
   const recentVisits =
     selectedPatientId && historyState.patientId === selectedPatientId
@@ -763,25 +796,131 @@ export default function BookingPage() {
                   />
                 </label>
 
-                <label className={styles.fieldGroup}>
-                  <span className={styles.fieldLabel}>Consulting Doctor</span>
-                  <select
-                    disabled={isAddingMember}
-                    value={selectedDoctorId}
-                    onChange={(e) => setSelectedDoctorId(e.target.value)}
-                    className={styles.selectInput}
+                <div className={styles.fieldGroup}>
+                  <span id="consulting-doctor-label" className={styles.fieldLabel}>
+                    Consulting Doctor
+                  </span>
+                  <div
+                    ref={doctorDropdownRef}
+                    className={styles.doctorSelectWrap}
                   >
-                    {doctors.length === 0 ? (
-                      <option value="">No doctors available</option>
-                    ) : (
-                      doctors.map((doc) => (
-                        <option key={doc._id} value={doc._id}>
-                          {doc.name}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </label>
+                    <button
+                      type="button"
+                      disabled={isAddingMember}
+                      aria-labelledby="consulting-doctor-label"
+                      aria-haspopup="listbox"
+                      aria-expanded={isDoctorMenuOpen}
+                      onClick={() => setIsDoctorMenuOpen((prev) => !prev)}
+                      className={`${styles.doctorTrigger} ${
+                        isDoctorMenuOpen ? styles.doctorTriggerOpen : ''
+                      }`}
+                    >
+                      <span className={styles.doctorTriggerLeft}>
+                        <Stethoscope
+                          size={18}
+                          className={styles.doctorTriggerIcon}
+                          aria-hidden="true"
+                        />
+                        <span className={styles.doctorTriggerName}>
+                          {selectedDoctor
+                            ? selectedDoctor.name
+                            : doctors.length === 0
+                              ? 'No doctors available'
+                              : 'Select doctor'}
+                        </span>
+                      </span>
+                      <ChevronDown
+                        size={18}
+                        className={`${styles.doctorChevron} ${
+                          isDoctorMenuOpen ? styles.doctorChevronOpen : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {!isAddingMember ? (
+                      <div
+                        role="listbox"
+                        aria-labelledby="consulting-doctor-label"
+                        aria-hidden={!isDoctorMenuOpen}
+                        className={`${styles.doctorMenu} ${
+                          isDoctorMenuOpen ? styles.doctorMenuOpen : ''
+                        }`}
+                      >
+                        {doctors.length === 0 ? (
+                          <p className={styles.doctorMenuEmpty}>
+                            No doctors available today
+                          </p>
+                        ) : (
+                          doctors.map((doc) => {
+                            const isSelected = doc._id === selectedDoctorId;
+                            const initials = doc.name
+                              .replace(/^Dr\.?\s*/i, '')
+                              .split(/\s+/)
+                              .map((part) => part[0])
+                              .join('')
+                              .slice(0, 2)
+                              .toUpperCase();
+
+                            return (
+                              <button
+                                key={doc._id}
+                                type="button"
+                                role="option"
+                                tabIndex={isDoctorMenuOpen ? 0 : -1}
+                                aria-selected={isSelected}
+                                onClick={() => {
+                                  setSelectedDoctorId(doc._id);
+                                  setIsDoctorMenuOpen(false);
+                                }}
+                                className={`${styles.doctorOption} ${
+                                  isSelected ? styles.doctorOptionSelected : ''
+                                }`}
+                              >
+                                <span className={styles.doctorOptionLeft}>
+                                  <span
+                                    className={`${styles.doctorAvatar} ${
+                                      isSelected
+                                        ? styles.doctorAvatarSelected
+                                        : ''
+                                    }`}
+                                    aria-hidden="true"
+                                  >
+                                    {initials || 'DR'}
+                                  </span>
+                                  <span className={styles.doctorOptionInfo}>
+                                    <span className={styles.doctorOptionName}>
+                                      {doc.name}
+                                    </span>
+                                    {doc.specialization ? (
+                                      <span className={styles.doctorOptionSpec}>
+                                        {doc.specialization}
+                                      </span>
+                                    ) : null}
+                                  </span>
+                                </span>
+                                <span className={styles.doctorOptionRight}>
+                                  {doc.consultationFee !== undefined ? (
+                                    <span className={styles.doctorFeePill}>
+                                      ₹{doc.consultationFee}
+                                    </span>
+                                  ) : null}
+                                  {isSelected ? (
+                                    <Check
+                                      size={16}
+                                      className={styles.doctorCheck}
+                                      aria-hidden="true"
+                                    />
+                                  ) : null}
+                                </span>
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
               </div>
 
               <div className={styles.bookingActions}>

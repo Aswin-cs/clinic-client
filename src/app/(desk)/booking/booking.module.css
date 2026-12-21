@@ -739,6 +739,277 @@
   cursor: not-allowed;
 }
 
+.doctorSelectWrap {
+  position: relative;
+}
+
+.doctorTrigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--outline);
+  background-color: var(--surface-container-lowest);
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-surface);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.doctorTrigger:hover:not(:disabled) {
+  background-color: var(--surface-container-low);
+}
+
+.doctorTriggerOpen {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(0, 106, 106, 0.2);
+}
+
+.doctorTrigger:disabled {
+  border-color: var(--outline-variant);
+  background-color: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  cursor: not-allowed;
+}
+
+.doctorTriggerLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.doctorTriggerIcon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.doctorTriggerName {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doctorChevron {
+  color: var(--on-surface-variant);
+  flex-shrink: 0;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1),
+    color 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.doctorChevronOpen {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+
+.doctorMenu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  min-width: 290px;
+  width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
+  border-radius: 16px;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid var(--outline-variant);
+  box-shadow: 0 12px 32px rgba(0, 32, 32, 0.14);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transform-origin: bottom right;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1),
+    transform 220ms cubic-bezier(0.2, 0, 0, 1),
+    visibility 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.doctorMenuOpen {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.doctorOption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.doctorOption:hover {
+  background-color: var(--surface-container-low);
+  transform: translateX(2px);
+}
+
+.doctorOption:active {
+  transform: scale(0.985);
+}
+
+.doctorOptionSelected {
+  background-color: rgba(156, 241, 240, 0.35);
+}
+
+.doctorOptionSelected:hover {
+  background-color: rgba(156, 241, 240, 0.5);
+}
+
+.doctorOptionLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.doctorAvatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    color 180ms cubic-bezier(0.2, 0, 0, 1),
+    transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.doctorOption:hover .doctorAvatar {
+  transform: scale(1.05);
+}
+
+.doctorAvatarSelected {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.doctorOptionInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.doctorOptionName {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doctorOptionSpec {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doctorOptionRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.doctorFeePill {
+  border-radius: 9999px;
+  background-color: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.doctorCheck {
+  color: var(--primary);
+  animation: checkPop 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes checkPop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes paneEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.queueCard,
+.supportingCard {
+  animation: paneEnter 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doctorChevron,
+  .doctorMenu,
+  .doctorOption,
+  .doctorAvatar,
+  .doctorCheck,
+  .queueCard,
+  .supportingCard {
+    transition: none;
+    animation: none;
+  }
+}
+
+.doctorMenuEmpty {
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+
 .bookingActions {
   display: flex;
   align-items: center;
@@ -1283,5 +1554,243 @@
 
   .supportingCol {
     grid-column: span 5 / span 5;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Cohesive Material 3 Motion Layer (/booking & FamilyMemberPane)
+   --------------------------------------------------------------------------- */
+
+@keyframes softReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes subtleShake {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  25% {
+    opacity: 1;
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes activeSlotGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 106, 106, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(0, 106, 106, 0.08);
+  }
+}
+
+/* Page sections & dynamic reveals */
+.card {
+  animation: softReveal 260ms cubic-bezier(0.2, 0, 0, 1);
+  transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.verifiedBar,
+.familySection,
+.otpBar,
+.historyStrip,
+.emptyStateBox {
+  animation: softReveal 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.inlineError {
+  animation: subtleShake 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Family member cards */
+.familyCard,
+.familyCardSelected,
+.addMemberCard {
+  animation: cardPopIn 220ms cubic-bezier(0.2, 0, 0, 1);
+  transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    transform 160ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.familyCard:hover:not(:disabled),
+.addMemberCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 32, 32, 0.07);
+}
+
+.familyCard:active:not(:disabled),
+.familyCardSelected:active:not(:disabled),
+.addMemberCard:active {
+  transform: scale(0.985);
+}
+
+.familyCardSelected {
+  box-shadow: 0 4px 14px rgba(0, 106, 106, 0.12);
+}
+
+.checkIconSelected {
+  animation: checkPop 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.draftSlotCard {
+  animation: cardPopIn 220ms cubic-bezier(0.2, 0, 0, 1),
+    activeSlotGlow 2.2s ease-in-out infinite;
+}
+
+/* Live queue items */
+.queueItem,
+.queueItemActive {
+  animation: softReveal 220ms cubic-bezier(0.2, 0, 0, 1);
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.queueItem:hover,
+.queueItemActive:hover {
+  transform: translateX(3px);
+  box-shadow: 0 4px 12px rgba(0, 32, 32, 0.06);
+}
+
+.fullBoardLink,
+.historyLink {
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.fullBoardLink:hover,
+.historyLink:hover {
+  transform: translateX(2px);
+}
+
+/* Buttons & Interactive Chips */
+.secondaryButton,
+.primaryButton,
+.otpBtn,
+.textButton,
+.iconButton {
+  transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    color 160ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 160ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.secondaryButton:hover:not(:disabled),
+.primaryButton:hover:not(:disabled),
+.otpBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 106, 106, 0.16);
+}
+
+.secondaryButton:active:not(:disabled),
+.primaryButton:active:not(:disabled),
+.otpBtn:active:not(:disabled),
+.textButton:active,
+.iconButton:active {
+  transform: scale(0.96);
+}
+
+.unverifiedChip,
+.verifiedChip {
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1),
+    filter 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.unverifiedChip:hover {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+
+.verifiedChip {
+  animation: cardPopIn 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Supporting Pane (FamilyMemberPane) controls */
+.segmentBtn,
+.filterChip,
+.alertToggleChip {
+  transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    color 160ms cubic-bezier(0.2, 0, 0, 1),
+    transform 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.segmentBtn:active,
+.filterChip:active,
+.alertToggleChip:active {
+  transform: scale(0.95);
+}
+
+.segmentBtnActive svg,
+.filterChipActive svg,
+.alertToggleChipActive svg {
+  animation: checkPop 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .verifiedBar,
+  .familySection,
+  .otpBar,
+  .historyStrip,
+  .emptyStateBox,
+  .inlineError,
+  .familyCard,
+  .familyCardSelected,
+  .addMemberCard,
+  .checkIconSelected,
+  .draftSlotCard,
+  .queueItem,
+  .queueItemActive,
+  .fullBoardLink,
+  .historyLink,
+  .secondaryButton,
+  .primaryButton,
+  .otpBtn,
+  .textButton,
+  .iconButton,
+  .unverifiedChip,
+  .verifiedChip,
+  .segmentBtn,
+  .filterChip,
+  .alertToggleChip,
+  .segmentBtnActive svg,
+  .filterChipActive svg,
+  .alertToggleChipActive svg {
+    animation: none;
+    transition: none;
   }
 }
