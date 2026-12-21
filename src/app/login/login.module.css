@@ -389,6 +389,129 @@
   }
 }
 
+/* Dedicated Authenticated View */
+.authCard {
+  width: 100%;
+  max-width: 512px;
+  border-radius: 24px;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid var(--outline-variant);
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  animation: bannerReveal 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.authIconCircle {
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
+  background-color: #c4eed0;
+  color: #146c2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.authHeadingGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.authProfileBox {
+  width: 100%;
+  border-radius: 16px;
+  background-color: var(--surface-container-low);
+  border: 1px solid rgba(190, 201, 200, 0.7);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.authProfileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.authProfileLabel {
+  color: var(--on-surface-variant);
+  font-weight: 400;
+}
+
+.authProfileValue {
+  color: var(--on-surface);
+  font-weight: 600;
+  text-align: right;
+}
+
+.authRolePill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: 2px 12px;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+}
+
+.authActions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.logoutBtn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--outline-variant);
+  background-color: var(--surface-container-lowest);
+  color: #ba1a1a;
+  padding: 12px 24px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.logoutBtn:hover:not(:disabled) {
+  background-color: var(--error-container);
+  border-color: transparent;
+  color: var(--on-error-container);
+}
+
+.logoutBtn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.logoutBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .submitWrapper {
   padding-top: 4px;
 }
