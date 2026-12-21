@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { usePathname } from 'next/navigation';
 import { Calendar, Headset } from 'lucide-react';
 import { getMe } from '@/lib/api';
@@ -23,14 +29,17 @@ const getTodayLabel = () =>
     year: 'numeric',
   }).format(new Date());
 
-export default function DeskLayout({ children }) {
+function SectionTitle() {
   const pathname = usePathname();
-
   const sectionTitle = useMemo(() => {
     const match = PAGE_LABELS.find((item) => pathname.startsWith(item.prefix));
     return match ? match.label : 'Reception Desk';
   }, [pathname]);
 
+  return <span className={styles.pageTitle}>{sectionTitle}</span>;
+}
+
+export default function DeskLayout({ children }) {
   const [staffLabel, setStaffLabel] = useState('Desk 01');
 
   useEffect(() => {
@@ -59,7 +68,9 @@ export default function DeskLayout({ children }) {
 
   return (
     <div className={styles.shell}>
-      <NavRail />
+      <Suspense fallback={<aside className={styles.navRail} aria-hidden="true" />}>
+        <NavRail />
+      </Suspense>
 
       <div className={styles.mainColumn}>
         <header className={styles.topBar}>
@@ -68,7 +79,11 @@ export default function DeskLayout({ children }) {
               Arogya Dental &amp; Medical Clinic
             </h1>
             <span className={styles.divider} aria-hidden="true" />
-            <span className={styles.pageTitle}>{sectionTitle}</span>
+            <Suspense
+              fallback={<span className={styles.pageTitle}>Reception Desk</span>}
+            >
+              <SectionTitle />
+            </Suspense>
           </div>
 
           <div className={styles.topBarRight}>

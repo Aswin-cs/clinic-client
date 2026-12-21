@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   ArrowRight,
+  CheckCircle2,
   Eye,
   EyeOff,
   Headset,
@@ -16,7 +17,7 @@ import {
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
-import { loginStaff } from '@/lib/api';
+import { getMe, loginStaff } from '@/lib/api';
 import styles from './login.module.css';
 
 const ROLE_CHIPS = [
@@ -31,11 +32,38 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await getMe();
+        const staff = res?.staff;
+        if (!cancelled && staff) {
+          setSuccessMsg(
+            `Logged in as ${staff.name} (${staff.role}).`
+          );
+        }
+      } catch {
+        // User is not authenticated yet
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccessMsg('');
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
@@ -48,14 +76,21 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       const data = await loginStaff({ email: trimmedEmail, password });
-      const role = data?.staff?.role;
+      const staff = data?.staff;
+      const role = staff?.role;
 
-      if (role === 'DOCTOR') {
-        router.push('/queue');
-      } else {
-        router.push('/booking');
-      }
-      router.refresh();
+      setSuccessMsg(
+        `Login successful! Authenticated as ${staff?.name || 'Staff'} (${role || 'STAFF'}). Redirecting...`
+      );
+
+      redirectTimerRef.current = setTimeout(() => {
+        if (role === 'DOCTOR') {
+          router.push('/queue');
+        } else {
+          router.push('/booking');
+        }
+        router.refresh();
+      }, 1000);
     } catch (err) {
       setError(
         err.message ||
@@ -210,6 +245,23 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+
+            {/* Success Status Slot */}
+            {successMsg ? (
+              <div
+                id="login-success-banner"
+                role="status"
+                aria-live="polite"
+                className={styles.successBanner}
+              >
+                <CheckCircle2
+                  size={18}
+                  className={styles.successIcon}
+                  aria-hidden="true"
+                />
+                <span className={styles.successText}>{successMsg}</span>
+              </div>
+            ) : null}
 
             {/* Error Alert Slot */}
             {error ? (
