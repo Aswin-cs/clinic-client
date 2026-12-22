@@ -269,13 +269,17 @@ export default function BookingPage() {
 
         if (cancelled) return;
         const appts = apptRes?.appointments || [];
-        const pendingBills = (billRes?.bills || []).filter(
-          (b) => b.paymentStatus !== 'Paid'
-        );
-        const totalDue = pendingBills.reduce(
-          (sum, b) => sum + Number(b.grandTotal || 0),
-          0
-        );
+        const totalDue = (billRes?.bills || []).reduce((sum, b) => {
+          if (b.paymentStatus === 'Paid' || b.paymentStatus === 'Refunded') {
+            return sum;
+          }
+          if (b.dueAmount !== undefined && b.dueAmount !== null) {
+            return sum + Math.max(0, Number(b.dueAmount));
+          }
+          const grandTotal = Number(b.grandTotal || 0);
+          const paid = Number(b.amountPaid || 0);
+          return sum + Math.max(0, grandTotal - paid);
+        }, 0);
         setHistoryState({
           patientId: selectedPatientId,
           visits: appts.slice(0, 3),

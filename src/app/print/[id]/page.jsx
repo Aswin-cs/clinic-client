@@ -231,8 +231,16 @@ function PrintInvoiceContent() {
   const discount = Number(bill?.discount ?? 0);
   const netPayable = bill?.grandTotal ?? Math.max(0, subTotal - discount);
   const paymentStatus = bill?.paymentStatus || 'Pending';
-  const amountPaid = paymentStatus === 'Paid' ? netPayable : 0;
-  const balanceDue = Math.max(0, netPayable - amountPaid);
+  const amountPaid =
+    bill?.amountPaid !== undefined && bill?.amountPaid !== null
+      ? Number(bill.amountPaid)
+      : paymentStatus === 'Paid'
+        ? netPayable
+        : 0;
+  const balanceDue =
+    bill?.dueAmount !== undefined && bill?.dueAmount !== null
+      ? Math.max(0, Number(bill.dueAmount))
+      : Math.max(0, netPayable - amountPaid);
   const paymentMethod =
     bill?.paymentMethod && bill.paymentMethod !== 'None'
       ? bill.paymentMethod

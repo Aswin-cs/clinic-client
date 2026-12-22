@@ -74,9 +74,13 @@ export default function BillingSideSheet({
             setPaymentMode(existing.paymentMethod);
           }
           const totalAmt = Number(existing.grandTotal ?? 0);
-          setAmountPaid(
-            existing.paymentStatus === 'Paid' ? String(totalAmt) : '0'
-          );
+          const storedPaid =
+            existing.amountPaid !== undefined
+              ? Number(existing.amountPaid)
+              : existing.paymentStatus === 'Paid'
+                ? totalAmt
+                : 0;
+          setAmountPaid(String(storedPaid));
         }
       } catch {
         // Ignore if bill hasn't been created yet
@@ -156,6 +160,8 @@ export default function BillingSideSheet({
         appointmentId: appointment._id,
         patientId: patient?._id,
         items: cleanedItems,
+        amountPaid: paidAmount,
+        dueAmount: balanceDue,
         paymentMethod: paymentMode,
         paymentStatus:
           balanceDue === 0

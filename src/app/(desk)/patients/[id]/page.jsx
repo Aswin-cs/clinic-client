@@ -46,6 +46,21 @@ function formatIndianPhone(digits) {
   return `${digits.slice(0, 5)} ${digits.slice(5)}`;
 }
 
+function getBillAmounts(bill) {
+  const grandTotal = Number(bill?.grandTotal ?? 0);
+  const paidAmt =
+    bill?.amountPaid !== undefined && bill?.amountPaid !== null
+      ? Number(bill.amountPaid)
+      : bill?.paymentStatus === 'Paid'
+        ? grandTotal
+        : 0;
+  const dueAmt =
+    bill?.dueAmount !== undefined && bill?.dueAmount !== null
+      ? Math.max(0, Number(bill.dueAmount))
+      : Math.max(0, grandTotal - paidAmt);
+  return { grandTotal, paidAmt, dueAmt };
+}
+
 function PatientHistoryContent() {
   const { id: patientId } = useParams();
 
@@ -113,16 +128,17 @@ function PatientHistoryContent() {
   const billingSummary = useMemo(() => {
     let totalBilled = 0;
     let totalPaid = 0;
+    let totalDue = 0;
 
     for (const bill of bills) {
-      const grandTotal = Number(bill.grandTotal ?? 0);
+      const { grandTotal, paidAmt, dueAmt } = getBillAmounts(bill);
       totalBilled += grandTotal;
-      if (bill.paymentStatus === 'Paid') {
-        totalPaid += grandTotal;
+      totalPaid += paidAmt;
+      if (bill.paymentStatus !== 'Refunded') {
+        totalDue += dueAmt;
       }
     }
 
-    const totalDue = Math.max(0, totalBilled - totalPaid);
     return { totalBilled, totalPaid, totalDue };
   }, [bills]);
 
@@ -131,7 +147,7 @@ function PatientHistoryContent() {
   }, [appointments]);
 
   const handleCollectDue = () => {
-    const pendingBill = bills.find((b) => b.paymentStatus !== 'Paid');
+    const pendingBill = bills.find((b) => getBillAmounts(b).dueAmt > 0);
     const targetAppt =
       appointments.find((a) => a._id === pendingBill?.appointmentId?._id) ||
       appointments.find((a) => a._id === pendingBill?.appointmentId) ||
@@ -633,12 +649,11 @@ function PatientHistoryContent() {
                       </tr>
                     ) : (
                       bills.map((bill) => {
-                        const grandTotal = Number(bill.grandTotal ?? 0);
+                        const { grandTotal, paidAmt, dueAmt } =
+                          getBillAmounts(bill);
                         const isPaid = bill.paymentStatus === 'Paid';
                         const isPartial =
                           bill.paymentStatus === 'Partially Paid';
-                        const paidAmt = isPaid ? grandTotal : 0;
-                        const dueAmt = Math.max(0, grandTotal - paidAmt);
                         const itemSummary =
                           bill.items?.map((i) => i.description).join(', ') ||
                           'Clinical Consultation';

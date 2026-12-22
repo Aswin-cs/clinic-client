@@ -94,7 +94,9 @@ export default function QueuePage() {
       );
       setSnackbarMessage(
         nextStatus === 'In-Consultation'
-          ? 'Consultation started.'
+          ? res?.bill
+            ? `Consultation started. Bill created (₹${Number(res.bill.dueAmount ?? res.bill.grandTotal ?? 0).toLocaleString('en-IN')} due).`
+            : 'Consultation started.'
           : 'Visit marked as completed.'
       );
     } catch (err) {
