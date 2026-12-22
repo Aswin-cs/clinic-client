@@ -32,6 +32,7 @@ import {
   getPatientsByPhone,
   searchPatients,
   sendOtp,
+  updateAppointment,
   verifyOtp,
 } from '@/lib/api';
 import FamilyMemberPane from '@/components/FamilyMemberPane';
@@ -147,6 +148,7 @@ export default function BookingPage() {
   const [chiefComplaint, setChiefComplaint] = useState('');
   const [queueAppointments, setQueueAppointments] = useState([]);
   const [isLoadingQueue, setIsLoadingQueue] = useState(true);
+  const [updatingQueueId, setUpdatingQueueId] = useState('');
 
   const [isCheckingPhone, setIsCheckingPhone] = useState(false);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
@@ -524,6 +526,33 @@ export default function BookingPage() {
     setSelectedPatientId(newPatient._id);
     setIsAddingMember(false);
     setSnackbarMessage(`${newPatient.fullName} added and selected.`);
+  };
+
+  const handleStartConsult = async (appointmentId) => {
+    setUpdatingQueueId(appointmentId);
+    setBookingError('');
+    try {
+      const res = await updateAppointment(appointmentId, {
+        status: 'In-Consultation',
+      });
+      const updated = res?.appointment;
+      setQueueAppointments((prev) =>
+        prev.map((item) =>
+          item._id === appointmentId
+            ? updated || { ...item, status: 'In-Consultation' }
+            : item
+        )
+      );
+      setSnackbarMessage(
+        res?.bill
+          ? `Moved to In Consultation. Bill created (₹${Number(res.bill.dueAmount ?? res.bill.grandTotal ?? 0).toLocaleString('en-IN')} due).`
+          : 'Moved to In Consultation.'
+      );
+    } catch (err) {
+      setBookingError(err.message || 'Failed to update consultation status.');
+    } finally {
+      setUpdatingQueueId('');
+    }
   };
 
   const handleConfirmBooking = async (e) => {
@@ -1409,6 +1438,10 @@ export default function BookingPage() {
                       STATUS_BADGE_MAP[appt.status] ||
                       STATUS_BADGE_MAP.Scheduled;
                     const isConsulting = appt.status === 'In-Consultation';
+                    const isWaiting =
+                      appt.status === 'Scheduled' ||
+                      appt.status === 'Checked-In';
+                    const patientId = appt.patientId?._id;
                     const patientName =
                       appt.patientId?.fullName || 'Patient';
                     const doctorName = appt.doctorId?.name || 'Doctor';
@@ -1431,20 +1464,47 @@ export default function BookingPage() {
                             #{appt.tokenNumber}
                           </span>
                           <div className={styles.queuePatientInfo}>
-                            <p className={styles.queuePatientName}>
-                              {patientName}
-                            </p>
+                            {patientId ? (
+                              <Link
+                                href={`/patients/${patientId}`}
+                                className={styles.queuePatientLink}
+                                title="View clinical history & billing"
+                              >
+                                {patientName}
+                              </Link>
+                            ) : (
+                              <p className={styles.queuePatientName}>
+                                {patientName}
+                              </p>
+                            )}
                             <p className={styles.queuePatientMeta}>
                               {complaint} • {doctorName}
                             </p>
                           </div>
                         </div>
 
-                        <span
-                          className={`${styles.statusPill} ${badge.pillClass}`}
-                        >
-                          {badge.label}
-                        </span>
+                        {isWaiting ? (
+                          <button
+                            type="button"
+                            disabled={updatingQueueId === appt._id}
+                            onClick={() => handleStartConsult(appt._id)}
+                            title="Click to mark In Consultation"
+                            className={styles.quickConsultBtn}
+                          >
+                            <span>
+                              {updatingQueueId === appt._id
+                                ? 'Starting...'
+                                : 'Start Consult'}
+                            </span>
+                            <ArrowRight size={13} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <span
+                            className={`${styles.statusPill} ${badge.pillClass}`}
+                          >
+                            {badge.label}
+                          </span>
+                        )}
                       </li>
                     );
                   })}

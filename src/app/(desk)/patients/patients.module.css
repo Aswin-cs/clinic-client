@@ -1,16 +1,41 @@
 .container {
   max-width: 1280px;
+  width: 100%;
+  height: calc(100vh - 112px);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
+  overflow: hidden;
+  animation: fadeLift 240ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-.headerCard {
-  border-radius: 16px;
-  background-color: var(--surface-container-lowest);
-  border: 1px solid rgba(190, 201, 200, 0.6);
-  padding: 20px 24px;
+/* Premium Hero Command Header */
+.heroCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #ffffff 0%, #f4fbf9 100%);
+  border: 1px solid rgba(190, 201, 200, 0.78);
+  box-shadow: 0 10px 28px rgba(0, 32, 32, 0.04);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+.heroCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #006a6a 0%, #26a69a 55%, #9cf1f0 100%);
+}
+
+.heroTopRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -20,22 +45,114 @@
 
 .titleGroup {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 14px;
+}
+
+.heroIconBox {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #9cf1f0 0%, #cce8e7 100%);
+  color: var(--on-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(156, 241, 240, 0.28);
 }
 
 .heading {
   font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 600;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
   color: var(--on-surface);
+  letter-spacing: -0.015em;
 }
 
 .subheading {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--on-surface-variant);
+}
+
+/* Compact KPI Strip inside Hero */
+.kpiStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.kpiMiniCard {
+  border-radius: 14px;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid rgba(190, 201, 200, 0.65);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 124px;
+}
+
+.kpiMiniIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kpiTeal {
+  background-color: rgba(156, 241, 240, 0.55);
+  color: #002020;
+}
+
+.kpiNeutral {
+  background-color: #e9efed;
+  color: #3f4948;
+}
+
+.kpiWarn {
+  background-color: #ffdea6;
+  color: #261900;
+}
+
+.kpiDue {
+  background-color: #ffdad6;
+  color: #410002;
+}
+
+.kpiMiniLabel {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+.kpiMiniVal {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiMiniValDue {
+  color: #ba1a1a;
+}
+
+/* Search + Filter Toolbar Row */
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .searchForm {
@@ -43,7 +160,8 @@
   align-items: center;
   gap: 8px;
   flex: 1;
-  max-width: 440px;
+  min-width: 260px;
+  max-width: 460px;
 }
 
 .searchBox {
@@ -54,16 +172,18 @@
   border-radius: 9999px;
   border: 1px solid var(--outline);
   background-color: var(--surface-container-lowest);
-  padding: 10px 16px;
+  padding: 9px 14px;
+  transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .searchBox:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(0, 106, 106, 0.2);
+  box-shadow: 0 0 0 3px rgba(0, 106, 106, 0.16);
 }
 
 .searchIcon {
-  color: var(--on-surface-variant);
+  color: var(--primary);
   flex-shrink: 0;
 }
 
@@ -78,79 +198,372 @@
   color: var(--on-surface);
 }
 
+.clearBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 0;
+  background-color: var(--surface-container);
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.clearBtn:hover {
+  background-color: var(--outline-variant);
+  color: var(--on-surface);
+}
+
 .searchBtn {
   border: 0;
   border-radius: 9999px;
   background-color: var(--primary);
   color: var(--on-primary);
-  padding: 10px 20px;
+  padding: 9px 18px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
+  transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .searchBtn:hover {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
+.searchBtn:active {
+  transform: scale(0.96);
+}
+
+.filterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9999px;
+  border: 1px solid var(--outline-variant);
+  background-color: var(--surface-container-lowest);
+  color: var(--on-surface-variant);
+  padding: 8px 15px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    color 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.filterChip:hover {
+  background-color: var(--surface-container-low);
+  color: var(--on-surface);
+}
+
+.filterChip:active {
+  transform: scale(0.96);
+}
+
+.filterChipActive {
+  border-color: transparent;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 106, 106, 0.14);
+}
+
+.filterChipActive:hover {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.filterCount {
+  border-radius: 9999px;
+  background-color: var(--surface-container);
+  color: var(--on-surface-variant);
+  padding: 1px 8px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.filterCountActive {
+  background-color: rgba(255, 255, 255, 0.78);
+  color: var(--on-primary-container);
+}
+
+.filterCountWarn {
+  background-color: var(--warning-container);
+  color: var(--on-warning-container);
+}
+
+.newBookingBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 1px solid var(--outline-variant);
+  background-color: var(--surface-container-lowest);
+  color: var(--primary);
+  padding: 8px 16px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.newBookingBtn:hover {
+  background-color: var(--primary-container);
+  border-color: transparent;
+  color: var(--on-primary-container);
+  transform: translateY(-1px);
+}
+
+/* Scrollable Results Area */
+.resultsScrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  padding-bottom: 12px;
+  scrollbar-gutter: stable;
+}
+
+.resultsScrollArea::-webkit-scrollbar {
+  width: 7px;
+}
+
+.resultsScrollArea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.resultsScrollArea::-webkit-scrollbar-thumb {
+  background-color: rgba(111, 121, 121, 0.35);
+  border-radius: 9999px;
+}
+
+.resultsScrollArea::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 106, 106, 0.55);
+}
+
+/* Flat Patients Grid */
 .grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
+  animation: fadeLift 240ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-.patientCard {
-  border-radius: 16px;
-  background-color: var(--surface-container-lowest);
-  border: 1px solid rgba(190, 201, 200, 0.6);
-  padding: 20px;
+/* Family Group Cards */
+.familyList {
   display: flex;
   flex-direction: column;
+  gap: 18px;
+  animation: fadeLift 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.familyGroupCard {
+  border-radius: 20px;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid rgba(190, 201, 200, 0.78);
+  box-shadow: 0 4px 16px rgba(0, 32, 32, 0.03);
+  overflow: hidden;
+}
+
+.familyGroupHeader {
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #eff5f3 0%, #f4fbf9 100%);
+  border-bottom: 1px solid rgba(190, 201, 200, 0.6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1);
+  gap: 12px;
 }
 
-.patientCard:hover {
-  border-color: var(--primary);
-}
-
-.cardTop {
+.familyHeaderLeft {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 9999px;
+.familyIconBox {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.familyPhone {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.familySub {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+}
+
+.familyHeaderBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.slotsMeter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid rgba(190, 201, 200, 0.7);
+  color: var(--on-surface-variant);
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.slotDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.slotDotFilled {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--primary);
+}
+
+.slotDotEmpty {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--outline-variant);
+}
+
+.familyGridInner {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+/* Premium Patient Card */
+.patientCard {
+  border-radius: 18px;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid rgba(190, 201, 200, 0.7);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 170ms cubic-bezier(0.2, 0, 0, 1),
+    transform 170ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 170ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.patientCard:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(0, 32, 32, 0.08);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #9cf1f0 0%, #cce8e7 100%);
   color: var(--on-primary-container);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(156, 241, 240, 0.25);
+  transition: transform 170ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.patientCard:hover .avatar {
+  transform: scale(1.05);
 }
 
 .name {
   font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
   font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
+  line-height: 22px;
+  font-weight: 700;
   color: var(--on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .meta {
   font-size: 12px;
-  line-height: 16px;
+  line-height: 17px;
   color: var(--on-surface-variant);
+}
+
+.uhidChip {
+  border-radius: 8px;
+  background-color: var(--surface-container-low);
+  border: 1px solid rgba(190, 201, 200, 0.65);
+  color: var(--on-surface-variant);
+  padding: 2px 7px;
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .badgesRow {
@@ -160,6 +573,9 @@
 }
 
 .phonePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   border-radius: 9999px;
   background-color: var(--surface-container-low);
   color: var(--on-surface-variant);
@@ -183,48 +599,200 @@
   font-weight: 500;
 }
 
+.partialPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  background-color: var(--warning-container);
+  color: var(--on-warning-container);
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.duePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.clearedPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  background-color: var(--success-container);
+  color: var(--on-success-container);
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+/* Payment Progress Bar */
+.paymentProgressCard {
+  border-radius: 12px;
+  background-color: var(--surface-container-low);
+  border: 1px solid rgba(190, 201, 200, 0.5);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.paymentProgressTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.paidText {
+  color: #146c2e;
+  font-weight: 600;
+}
+
+.dueText {
+  color: #ba1a1a;
+  font-weight: 600;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: #dde4e2;
+  overflow: hidden;
+}
+
+.progressFillPaid {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: #146c2e;
+  transition: width 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.progressFillPartial {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #006a6a 0%, #26a69a 100%);
+  transition: width 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+
 .cardFooter {
-  padding-top: 10px;
-  border-top: 1px solid rgba(190, 201, 200, 0.4);
+  padding-top: 12px;
+  border-top: 1px solid rgba(190, 201, 200, 0.45);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .historyLink {
+  width: 100%;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
+  justify-content: space-between;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
   color: var(--primary);
   text-decoration: none;
 }
 
-.historyLink:hover {
-  text-decoration: underline;
+.historyArrow {
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.patientCard:hover .historyArrow {
+  transform: translateX(4px);
 }
 
 .emptyBox {
-  border-radius: 16px;
+  border-radius: 20px;
   background-color: var(--surface-container-lowest);
   border: 1px dashed var(--outline-variant);
-  padding: 32px 24px;
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+  gap: 8px;
   color: var(--on-surface-variant);
   font-size: 14px;
   line-height: 20px;
 }
 
+.emptyTitle {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+@keyframes fadeLift {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (min-width: 768px) {
-  .grid {
+  .grid,
+  .familyGridInner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1024px) {
-  .grid {
+  .grid,
+  .familyGridInner {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .container {
+    height: auto;
+    overflow: visible;
+  }
+
+  .resultsScrollArea {
+    overflow: visible;
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container,
+  .grid,
+  .familyList,
+  .patientCard,
+  .avatar,
+  .historyArrow,
+  .filterChip,
+  .searchBtn,
+  .newBookingBtn,
+  .progressFillPaid,
+  .progressFillPartial {
+    animation: none;
+    transition: none;
   }
 }
