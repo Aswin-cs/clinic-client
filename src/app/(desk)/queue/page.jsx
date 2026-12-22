@@ -31,6 +31,28 @@ export default function QueuePage() {
   const [billingAppointment, setBillingAppointment] = useState(null);
   const [snackbarMessage, setSnackbarMessage] = useState('');
 
+  // Queue shortcuts: 1-4 filter tabs (when not typing & sheet closed), Esc closes BillingSideSheet
+  useEffect(() => {
+    const handleKey = (e) => {
+      if (e.key === 'Escape' && billingAppointment) {
+        e.preventDefault();
+        setBillingAppointment(null);
+        return;
+      }
+      if (billingAppointment || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (e.key === '1') setFilter('all');
+      else if (e.key === '2') setFilter('waiting');
+      else if (e.key === '3') setFilter('consultation');
+      else if (e.key === '4') setFilter('completed');
+    };
+
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [billingAppointment]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {

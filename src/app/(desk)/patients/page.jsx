@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -154,6 +154,28 @@ export default function PatientsPage() {
   const [bills, setBills] = useState([]);
   const [billsUnavailable, setBillsUnavailable] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const searchInputRef = useRef(null);
+
+  // Patients shortcuts: Ctrl+K (focus search), 1-3 (switch All / Family / Partial filter)
+  useEffect(() => {
+    const handleKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (e.key === '1') setFilterMode('all');
+      else if (e.key === '2') setFilterMode('family');
+      else if (e.key === '3') setFilterMode('partial');
+    };
+
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -373,6 +395,7 @@ export default function PatientsPage() {
                 aria-hidden="true"
               />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

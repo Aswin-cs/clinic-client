@@ -351,55 +351,108 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Inline OTP Row */
+/* Inline OTP Card */
 .otpBar {
-  border-radius: 12px;
+  border-radius: 16px;
   background-color: var(--surface-container-low);
-  border: 1px solid rgba(190, 201, 200, 0.7);
-  padding: 12px 16px;
+  border: 1px solid rgba(190, 201, 200, 0.75);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.otpHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.otpTitleRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 
-.otpHint {
-  font-size: 12px;
-  line-height: 16px;
+.otpTitleLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.otpTitleIcon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.otpTitle {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.otpSubtitle {
+  font-size: 13px;
+  line-height: 18px;
   color: var(--on-surface-variant);
 }
 
+.otpDevBadge {
+  border-radius: 9999px;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: 2px 10px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .otpControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.otpDigitsRow {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.otpInput {
-  width: 128px;
-  border-radius: 10px;
+.otpDigitBox {
+  width: 44px;
+  height: 48px;
+  border-radius: 12px;
   border: 1px solid var(--outline);
   background-color: var(--surface-container-lowest);
-  padding: 8px 12px;
-  font-size: 14px;
-  line-height: 20px;
+  text-align: center;
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
   color: var(--on-surface);
   font-variant-numeric: tabular-nums;
-  -moz-appearance: textfield;
-}
-
-.otpInput::-webkit-outer-spin-button,
-.otpInput::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.otpInput:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(0, 106, 106, 0.2);
+  transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.otpDigitBox::placeholder {
+  color: var(--outline-variant);
+  font-size: 20px;
+}
+
+.otpDigitBox:focus {
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 106, 106, 0.16);
 }
 
 .otpBtn {
@@ -407,16 +460,40 @@
   border-radius: 9999px;
   background-color: var(--primary);
   color: var(--on-primary);
-  padding: 8px 16px;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.5px;
-  font-weight: 500;
+  padding: 12px 22px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .otpBtn:disabled {
-  opacity: 0.65;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.otpResendBtn {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 9999px;
+  transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.otpResendBtn:hover:not(:disabled) {
+  background-color: rgba(156, 241, 240, 0.35);
+}
+
+.otpResendBtn:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 

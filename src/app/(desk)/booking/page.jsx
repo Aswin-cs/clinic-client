@@ -129,6 +129,7 @@ export default function BookingPage() {
   const [isOtpVerified, setIsOtpVerified] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpInput, setOtpInput] = useState('');
+  const otpInputRefs = useRef([]);
   const [devOtpHint, setDevOtpHint] = useState('');
 
   const [familyMembers, setFamilyMembers] = useState([]);
@@ -145,6 +146,8 @@ export default function BookingPage() {
   const [selectedDoctorId, setSelectedDoctorId] = useState('');
   const [isDoctorMenuOpen, setIsDoctorMenuOpen] = useState(false);
   const doctorDropdownRef = useRef(null);
+  const mobileInputRef = useRef(null);
+  const bookingFormRef = useRef(null);
   const [chiefComplaint, setChiefComplaint] = useState('');
   const [queueAppointments, setQueueAppointments] = useState([]);
   const [isLoadingQueue, setIsLoadingQueue] = useState(true);
@@ -302,6 +305,54 @@ export default function BookingPage() {
       cancelled = true;
     };
   }, [selectedPatientId, isAddingMember]);
+
+  // Booking page keyboard shortcuts: Ctrl+K (focus phone), Alt+A (add family member), Ctrl+Enter (submit), Esc (close pane)
+  useEffect(() => {
+    const handleShortcut = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        mobileInputRef.current?.focus();
+        return;
+      }
+
+      if (
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        e.key.toLowerCase() === 'a' &&
+        checkedPhone &&
+        isOtpVerified &&
+        !isAddingMember &&
+        familyMembers.length < MAX_FAMILY_SLOTS
+      ) {
+        e.preventDefault();
+        setIsAddingMember(true);
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        if (!isAddingMember && isOtpVerified && selectedPatient) {
+          e.preventDefault();
+          bookingFormRef.current?.requestSubmit();
+        }
+        return;
+      }
+
+      if (e.key === 'Escape' && isAddingMember) {
+        e.preventDefault();
+        setIsAddingMember(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, [
+    checkedPhone,
+    isOtpVerified,
+    isAddingMember,
+    familyMembers.length,
+    selectedPatient,
+  ]);
 
   // Close phone suggestions dropdown on outside click or Escape
   useEffect(() => {
@@ -559,6 +610,12 @@ export default function BookingPage() {
     e.preventDefault();
     setBookingError('');
 
+    if (!isOtpVerified) {
+      setBookingError(
+        'Please verify OTP for this mobile number before booking.'
+      );
+      return;
+    }
     if (!selectedPatient) {
       setBookingError('Please select a family member profile first.');
       return;
@@ -609,6 +666,7 @@ export default function BookingPage() {
   };
 
   const nextSlotNumber = Math.min(familyMembers.length + 1, MAX_FAMILY_SLOTS);
+  const isBookingLocked = isAddingMember || !isOtpVerified;
 
   return (
     <>
@@ -675,6 +733,7 @@ export default function BookingPage() {
                         +91
                       </span>
                       <input
+                        ref={mobileInputRef}
                         id="mobile-input"
                         type="number"
                         min="0"
@@ -972,48 +1031,142 @@ export default function BookingPage() {
                   <span className={styles.fieldLabel}>Family Profiles</span>
                 )}
 
-                {/* Inline OTP Entry Bar */}
-                {otpSent && !isOtpVerified && !isAddingMember ? (
+                {/* Inline OTP Verification Card */}
+                {!isOtpVerified && !isAddingMember ? (
                   <div className={styles.otpBar}>
-                    <div>
-                      <p className={styles.fieldLabel}>
-                        Enter 6-digit OTP sent to +91{' '}
-                        {formatIndianMobile(checkedPhone)}
+                    <div className={styles.otpHeader}>
+                      <div className={styles.otpTitleRow}>
+                        <div className={styles.otpTitleLeft}>
+                          <MessageSquare
+                            size={20}
+                            className={styles.otpTitleIcon}
+                            aria-hidden="true"
+                          />
+                          <h3 className={styles.otpTitle}>
+                            Verify Mobile Number
+                          </h3>
+                        </div>
+                        {devOtpHint ? (
+                          <span className={styles.otpDevBadge}>
+                            {devOtpHint}
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className={styles.otpSubtitle}>
+                        {familyMembers.length === 0
+                          ? 'First-time patient number — verify once to unlock up to 4 family profiles & booking.'
+                          : `Verify +91 ${formatIndianMobile(checkedPhone)} via OTP to enter a chief complaint and issue a token.`}
                       </p>
-                      {devOtpHint ? (
-                        <p className={styles.otpHint}>{devOtpHint}</p>
-                      ) : null}
                     </div>
-                    <div className={styles.otpControls}>
-                      <input
-                        type="number"
-                        min="0"
-                        inputMode="numeric"
-                        value={otpInput}
-                        onChange={(e) => {
-                          const digits = e.target.value
-                            .replace(/\D/g, '')
-                            .slice(0, 6);
-                          setOtpInput(digits);
-                        }}
-                        onKeyDown={(e) => {
-                          if (['e', 'E', '+', '-', '.'].includes(e.key)) {
-                            e.preventDefault();
+
+                    {!otpSent ? (
+                      <div className={styles.otpControls}>
+                        <button
+                          type="button"
+                          onClick={handleSendOtp}
+                          disabled={isSendingOtp}
+                          className={styles.otpBtn}
+                        >
+                          {isSendingOtp ? 'Sending OTP...' : 'Send OTP'}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className={styles.otpControls}>
+                        <div
+                          className={styles.otpDigitsRow}
+                          role="group"
+                          aria-label="6-digit OTP"
+                        >
+                          {[0, 1, 2, 3, 4, 5].map((idx) => {
+                            const digit = otpInput[idx] || '';
+                            return (
+                              <input
+                                key={idx}
+                                ref={(el) => {
+                                  otpInputRefs.current[idx] = el;
+                                }}
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={1}
+                                value={digit}
+                                placeholder="•"
+                                aria-label={`OTP digit ${idx + 1}`}
+                                onChange={(e) => {
+                                  const val = e.target.value.replace(/\D/g, '');
+                                  const chars = otpInput.padEnd(6, ' ').split('');
+                                  if (!val) {
+                                    chars[idx] = ' ';
+                                    setOtpInput(chars.join('').trimEnd());
+                                    return;
+                                  }
+                                  chars[idx] = val[val.length - 1];
+                                  setOtpInput(chars.join('').trimEnd());
+                                  if (idx < 5) {
+                                    otpInputRefs.current[idx + 1]?.focus();
+                                  }
+                                }}
+                                onKeyDown={(e) => {
+                                  if (
+                                    e.key === 'Backspace' &&
+                                    !otpInput[idx] &&
+                                    idx > 0
+                                  ) {
+                                    otpInputRefs.current[idx - 1]?.focus();
+                                  } else if (
+                                    e.key === 'ArrowLeft' &&
+                                    idx > 0
+                                  ) {
+                                    otpInputRefs.current[idx - 1]?.focus();
+                                  } else if (
+                                    e.key === 'ArrowRight' &&
+                                    idx < 5
+                                  ) {
+                                    otpInputRefs.current[idx + 1]?.focus();
+                                  } else if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    handleVerifyOtp();
+                                  }
+                                }}
+                                onPaste={(e) => {
+                                  const pasted = e.clipboardData
+                                    .getData('text')
+                                    .replace(/\D/g, '')
+                                    .slice(0, 6);
+                                  if (pasted) {
+                                    e.preventDefault();
+                                    setOtpInput(pasted);
+                                    const nextIdx = Math.min(pasted.length, 5);
+                                    otpInputRefs.current[nextIdx]?.focus();
+                                  }
+                                }}
+                                className={styles.otpDigitBox}
+                              />
+                            );
+                          })}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={handleVerifyOtp}
+                          disabled={
+                            isVerifyingOtp ||
+                            otpInput.replace(/\D/g, '').length < 6
                           }
-                        }}
-                        placeholder="6-digit OTP"
-                        className={styles.otpInput}
-                        aria-label="6-digit OTP"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleVerifyOtp}
-                        disabled={isVerifyingOtp}
-                        className={styles.otpBtn}
-                      >
-                        {isVerifyingOtp ? 'Verifying...' : 'Verify'}
-                      </button>
-                    </div>
+                          className={styles.otpBtn}
+                        >
+                          {isVerifyingOtp ? 'Verifying...' : 'Verify OTP'}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleSendOtp}
+                          disabled={isSendingOtp}
+                          className={styles.otpResendBtn}
+                        >
+                          {isSendingOtp ? 'Sending...' : 'Resend'}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : null}
 
@@ -1208,10 +1361,11 @@ export default function BookingPage() {
               </div>
             ) : null}
 
-            {/* Bottom Booking Form (Disabled while drafting in Supporting Pane) */}
+            {/* Bottom Booking Form (Disabled while drafting in Supporting Pane or before OTP verification) */}
             <form
+              ref={bookingFormRef}
               className={
-                isAddingMember
+                isBookingLocked
                   ? styles.bookingFormDisabled
                   : styles.bookingForm
               }
@@ -1227,13 +1381,15 @@ export default function BookingPage() {
                   </span>
                   <input
                     type="text"
-                    disabled={isAddingMember}
+                    disabled={isBookingLocked}
                     value={chiefComplaint}
                     onChange={(e) => setChiefComplaint(e.target.value)}
                     placeholder={
                       isAddingMember
                         ? 'Save new member to continue booking'
-                        : 'Enter chief complaint or reason for visit'
+                        : !isOtpVerified
+                          ? 'Verify OTP above to enter chief complaint & book'
+                          : 'Enter chief complaint or reason for visit'
                     }
                     className={styles.textInput}
                   />
@@ -1249,7 +1405,7 @@ export default function BookingPage() {
                   >
                     <button
                       type="button"
-                      disabled={isAddingMember}
+                      disabled={isBookingLocked}
                       aria-labelledby="consulting-doctor-label"
                       aria-haspopup="listbox"
                       aria-expanded={isDoctorMenuOpen}
@@ -1281,7 +1437,7 @@ export default function BookingPage() {
                       />
                     </button>
 
-                    {!isAddingMember ? (
+                    {!isBookingLocked ? (
                       <div
                         role="listbox"
                         aria-labelledby="consulting-doctor-label"
@@ -1369,7 +1525,7 @@ export default function BookingPage() {
               <div className={styles.bookingActions}>
                 <button
                   type="submit"
-                  disabled={isAddingMember || isBooking || !selectedPatient}
+                  disabled={isBookingLocked || isBooking || !selectedPatient}
                   className={styles.primaryButton}
                 >
                   <Ticket size={18} aria-hidden="true" />

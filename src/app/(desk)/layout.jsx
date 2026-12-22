@@ -7,10 +7,11 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { usePathname } from 'next/navigation';
-import { Calendar, Headset } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Calendar, Headset, Keyboard } from 'lucide-react';
 import { getMe } from '@/lib/api';
 import NavRail from '@/components/NavRail';
+import ShortcutsModal from '@/components/ShortcutsModal';
 import styles from './desk.module.css';
 
 const PAGE_LABELS = [
@@ -40,7 +41,62 @@ function SectionTitle() {
 }
 
 export default function DeskLayout({ children }) {
+  const router = useRouter();
   const [staffLabel, setStaffLabel] = useState('Desk 01');
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
+  useEffect(() => {
+    const isTypingTarget = (target) => {
+      if (!target) return false;
+      const tag = target.tagName?.toLowerCase();
+      return (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        target.isContentEditable
+      );
+    };
+
+    const handleGlobalKey = (e) => {
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        const key = e.key.toLowerCase();
+        if (key === '1') {
+          e.preventDefault();
+          router.push('/booking');
+          return;
+        }
+        if (key === '2') {
+          e.preventDefault();
+          router.push('/queue');
+          return;
+        }
+        if (key === '3') {
+          e.preventDefault();
+          router.push('/patients');
+          return;
+        }
+        if (key === 'l') {
+          e.preventDefault();
+          router.push('/login');
+          return;
+        }
+      }
+
+      if (
+        e.key === '?' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !isTypingTarget(e.target)
+      ) {
+        e.preventDefault();
+        setShowShortcuts((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => window.removeEventListener('keydown', handleGlobalKey);
+  }, [router]);
 
   useEffect(() => {
     let cancelled = false;
@@ -87,6 +143,17 @@ export default function DeskLayout({ children }) {
           </div>
 
           <div className={styles.topBarRight}>
+            <button
+              type="button"
+              onClick={() => setShowShortcuts(true)}
+              title="Keyboard shortcuts (?)"
+              aria-label="Open keyboard shortcuts"
+              className={styles.shortcutBtn}
+            >
+              <Keyboard size={16} aria-hidden="true" />
+              <kbd className={styles.shortcutKbd}>?</kbd>
+            </button>
+
             <div className={styles.dateChip}>
               <Calendar
                 size={16}
@@ -109,6 +176,11 @@ export default function DeskLayout({ children }) {
 
         <main className={styles.content}>{children}</main>
       </div>
+
+      <ShortcutsModal
+        open={showShortcuts}
+        onClose={() => setShowShortcuts(false)}
+      />
     </div>
   );
 }
