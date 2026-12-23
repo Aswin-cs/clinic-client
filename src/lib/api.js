@@ -123,3 +123,14 @@ export function saveBill(payload) {
     body: payload,
   });
 }
+
+export function getAssistantStatus() {
+  return apiFetch('/ai/status');
+}
+
+export function askAssistant({ message, patientIds = [], history = [] }) {
+  return apiFetch('/ai/chat', {
+    method: 'POST',
+    body: { message, patientIds, history },
+  });
+}
