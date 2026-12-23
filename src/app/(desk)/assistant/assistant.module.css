@@ -629,6 +629,282 @@
   padding: 2px 7px;
 }
 
+.intentBadge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.intentQuery {
+  background-color: #e0f2fe;
+  color: #075985;
+}
+
+.intentBlocked {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.intentAlert {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.followUpRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.followUpChip {
+  border-radius: 9999px;
+  border: 1px solid #cde0de;
+  background-color: #ffffff;
+  color: #173534;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 130ms ease, color 130ms ease, background-color 130ms ease;
+}
+
+.followUpChip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background-color: #eff8f7;
+}
+
+/* Intent-specific card variants */
+.monogramAlert {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.monogramBlocked {
+  background-color: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.botContentAlert {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+
+.botContentBlocked {
+  background-color: #fffbeb;
+  border-color: #fcd34d;
+  color: #78350f;
+}
+
+.intentBannerAlert {
+  font-size: 12px;
+  font-weight: 700;
+  color: #991b1b;
+  margin-bottom: 6px;
+}
+
+.intentBannerBlocked {
+  font-size: 12px;
+  font-weight: 700;
+  color: #92400e;
+  margin-bottom: 6px;
+}
+
+.quickNavLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.quickNavChip {
+  font-size: 12px;
+  font-weight: 600;
+  color: #78350f;
+  background-color: #ffffff;
+  border: 1px solid #f5c96a;
+  border-radius: 9999px;
+  padding: 3px 10px;
+  transition: background-color 120ms ease;
+}
+
+.quickNavChip:hover {
+  background-color: #fef3c7;
+}
+
+/* Structured DB Query Results Card */
+.blockedNotice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 12px;
+  background-color: #fef3c7;
+  border: 1px solid #f5d07a;
+  color: #78350f;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.recordsCard {
+  border-radius: 14px;
+  border: 1px solid #d2e1df;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+.recordsHeader {
+  padding: 8px 13px;
+  background-color: #f3f9f8;
+  border-bottom: 1px solid #dfe9e7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.recordsTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #36504e;
+}
+
+.recordsList {
+  display: flex;
+  flex-direction: column;
+}
+
+.recordRow {
+  padding: 10px 13px;
+  border-bottom: 1px solid #edf3f2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.recordRow:last-child {
+  border-bottom: none;
+}
+
+.recordMain {
+  min-width: 0;
+  flex: 1;
+}
+
+.recordPrimary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #102020;
+}
+
+.recordMeta {
+  font-size: 12px;
+  color: #516664;
+  margin-top: 2px;
+}
+
+.recordUhid {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  background-color: #eaf6f5;
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+.statusPill {
+  border-radius: 9999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.pillPaid {
+  background-color: #dcfce7;
+  color: #14532d;
+}
+
+.pillPartial {
+  background-color: #fef3c7;
+  color: #78350f;
+}
+
+.pillPending {
+  background-color: #fee2e2;
+  color: #7f1d1d;
+}
+
+.pillInfo {
+  background-color: #dbeafe;
+  color: #1e3a8a;
+}
+
+.recordActionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  border: 1px solid #c9dcd9;
+  background-color: #f6faf9;
+  color: var(--primary);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.recordActionLink:hover {
+  background-color: #e0f4f3;
+  border-color: var(--primary);
+}
+
+/* Collapsible Query Plan Inspector */
+.planDetails {
+  border-radius: 10px;
+  border: 1px solid #dfe9e7;
+  background-color: #f9fcfb;
+  overflow: hidden;
+}
+
+.planSummary {
+  padding: 6px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4f6462;
+  cursor: pointer;
+  user-select: none;
+}
+
+.planPre {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid #e6efed;
+  background-color: #f2f7f6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  color: #1f3332;
+  overflow-x: auto;
+}
+
 .sourceChip {
   display: inline-flex;
   align-items: center;

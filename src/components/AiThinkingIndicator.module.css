@@ -1,0 +1,233 @@
+.card {
+  flex: 1;
+  border-radius: 4px 18px 18px 18px;
+  background-color: #f6faf9;
+  border: 1px solid #d5e3e1;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  overflow: hidden;
+  animation: fadeInUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Precision orbital ring indicator */
+.orbitalWrap {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orbitalSvg {
+  width: 28px;
+  height: 28px;
+  animation: orbitSpin 1.15s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+.orbitalTrack {
+  stroke: #d4e4e2;
+}
+
+.orbitalArc {
+  stroke: #006a6a;
+  stroke-linecap: round;
+  animation: arcDash 1.5s ease-in-out infinite;
+}
+
+.orbitalCore {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #006a6a;
+  transform-origin: center;
+  animation: coreScale 1.5s ease-in-out infinite;
+}
+
+.statusTextWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.statusStage {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #102424;
+  animation: stageFade 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.statusHint {
+  font-size: 11px;
+  color: #5a6f6d;
+}
+
+/* Tapered shimmer lines representing incoming response */
+.skeletonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeletonLine {
+  position: relative;
+  height: 9px;
+  border-radius: 9999px;
+  background-color: #e4eeec;
+  overflow: hidden;
+}
+
+.skeletonLine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(0, 106, 106, 0.12) 45%,
+    rgba(255, 255, 255, 0.55) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.lineFull {
+  width: 96%;
+}
+
+.lineMid {
+  width: 78%;
+}
+
+.lineMid::after {
+  animation-delay: 140ms;
+}
+
+.lineShort {
+  width: 52%;
+}
+
+.lineShort::after {
+  animation-delay: 280ms;
+}
+
+/* Subtle bottom progress hairline */
+.progressTrack {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  border-radius: 9999px;
+  background-color: #e1ebe9;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.progressBar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  border-radius: 9999px;
+  background-color: #006a6a;
+  animation: indeterminate 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes orbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arcDash {
+  0% {
+    stroke-dasharray: 12, 70;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 44, 70;
+    stroke-dashoffset: -14;
+  }
+  100% {
+    stroke-dasharray: 12, 70;
+    stroke-dashoffset: -64;
+  }
+}
+
+@keyframes coreScale {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes indeterminate {
+  0% {
+    left: -38%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes stageFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .orbitalSvg,
+  .orbitalArc,
+  .orbitalCore,
+  .statusStage,
+  .skeletonLine::after,
+  .progressBar {
+    animation: none !important;
+  }
+
+  .progressBar {
+    left: 0;
+    width: 45%;
+  }
+}

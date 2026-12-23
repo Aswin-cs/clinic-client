@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowUpRight,
   AtSign,
   CalendarCheck,
@@ -15,6 +16,7 @@ import {
   Lock,
   MessageSquareText,
   Plus,
+  Printer,
   ReceiptIndianRupee,
   RotateCcw,
   SendHorizontal,
@@ -24,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import useDebounce from '@/hooks/useDebounce';
+import AiThinkingIndicator from '@/components/AiThinkingIndicator';
 import {
   askAssistant,
   getAssistantStatus,
@@ -86,6 +89,187 @@ function extractActiveMention(text, cursorPos) {
   const query = match[1];
   const atIndex = beforeCursor.length - query.length - 1;
   return { query, atIndex, endIndex: cursorPos };
+}
+
+function getLeadReplyText(text, hasStructuredRecords) {
+  if (!hasStructuredRecords) return text;
+  const splitIdx = String(text || '').indexOf('\n\n');
+  return splitIdx > 0 ? text.slice(0, splitIdx).trim() : text;
+}
+
+function StructuredQueryResults({ queryResults }) {
+  if (!queryResults) return null;
+
+  if (queryResults.blocked) {
+    return (
+      <div className={styles.blockedNotice}>
+        <Lock size={14} aria-hidden="true" />
+        <span>{queryResults.message}</span>
+      </div>
+    );
+  }
+
+  const { model, records } = queryResults;
+  if (!Array.isArray(records) || records.length === 0) return null;
+
+  return (
+    <div className={styles.recordsCard}>
+      <div className={styles.recordsHeader}>
+        <span className={styles.recordsTitle}>
+          <Database size={13} aria-hidden="true" />
+          <span>
+            {model} Results ({records.length})
+          </span>
+        </span>
+      </div>
+
+      <div className={styles.recordsList}>
+        {records.map((rec, idx) => {
+          const key = rec._id || `${model}-${idx}`;
+
+          if (model === 'Bill') {
+            const apptId =
+              rec.appointmentId?._id ||
+              (typeof rec.appointmentId === 'string' ? rec.appointmentId : '');
+            const statusClass =
+              rec.paymentStatus === 'Paid'
+                ? styles.pillPaid
+                : rec.paymentStatus === 'Partially Paid'
+                ? styles.pillPartial
+                : styles.pillPending;
+
+            return (
+              <div key={key} className={styles.recordRow}>
+                <div className={styles.recordMain}>
+                  <div className={styles.recordPrimary}>
+                    <span>{rec.invoiceNumber}</span>
+                    <span className={`${styles.statusPill} ${statusClass}`}>
+                      {rec.paymentStatus}
+                    </span>
+                  </div>
+                  <div className={styles.recordMeta}>
+                    {rec.patientId?.fullName
+                      ? `${rec.patientId.fullName} • `
+                      : ''}
+                    Total ₹{rec.grandTotal ?? 0} • Paid ₹{rec.amountPaid ?? 0}{' '}
+                    • Due ₹{rec.dueAmount ?? 0}
+                  </div>
+                </div>
+                {apptId && (
+                  <Link
+                    href={`/print/${apptId}`}
+                    className={styles.recordActionLink}
+                    title="Open printable receipt"
+                  >
+                    <Printer size={13} aria-hidden="true" />
+                    <span>Receipt</span>
+                  </Link>
+                )}
+              </div>
+            );
+          }
+
+          if (model === 'Appointment') {
+            const dateStr = rec.appointmentDate
+              ? new Date(rec.appointmentDate).toISOString().slice(0, 10)
+              : '—';
+            return (
+              <div key={key} className={styles.recordRow}>
+                <div className={styles.recordMain}>
+                  <div className={styles.recordPrimary}>
+                    <span>Token #{rec.tokenNumber ?? '—'}</span>
+                    <span className={`${styles.statusPill} ${styles.pillInfo}`}>
+                      {rec.status}
+                    </span>
+                  </div>
+                  <div className={styles.recordMeta}>
+                    {dateStr} {rec.timeSlot || ''} •{' '}
+                    {rec.doctorId?.name || 'Doctor'}
+                    {rec.chiefComplaint ? ` • ${rec.chiefComplaint}` : ''}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (model === 'Doctor') {
+            return (
+              <div key={key} className={styles.recordRow}>
+                <div className={styles.recordMain}>
+                  <div className={styles.recordPrimary}>
+                    <span>{rec.name}</span>
+                    <span
+                      className={`${styles.statusPill} ${
+                        rec.isAvailableToday
+                          ? styles.pillPaid
+                          : styles.pillPending
+                      }`}
+                    >
+                      {rec.isAvailableToday ? 'Available Today' : 'Unavailable'}
+                    </span>
+                  </div>
+                  <div className={styles.recordMeta}>
+                    {rec.specialization} • Fee ₹{rec.consultationFee ?? 0}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (model === 'VisitRecord') {
+            const rxCount = Array.isArray(rec.prescriptions)
+              ? rec.prescriptions.length
+              : 0;
+            return (
+              <div key={key} className={styles.recordRow}>
+                <div className={styles.recordMain}>
+                  <div className={styles.recordPrimary}>
+                    <span>{rec.doctorId?.name || 'Doctor Visit'}</span>
+                    {rxCount > 0 && (
+                      <span className={`${styles.statusPill} ${styles.pillInfo}`}>
+                        {rxCount} Rx
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.recordMeta}>
+                    {rec.diagnosis || rec.clinicalNotes || 'Clinical record'}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (model === 'Patient') {
+            return (
+              <div key={key} className={styles.recordRow}>
+                <div className={styles.recordMain}>
+                  <div className={styles.recordPrimary}>
+                    <span>{rec.fullName}</span>
+                    <span className={styles.recordUhid}>{rec.uhid}</span>
+                  </div>
+                  <div className={styles.recordMeta}>
+                    {rec.relation} • {rec.age}
+                    {rec.gender?.[0] || ''} • {rec.phone}
+                  </div>
+                </div>
+                {rec._id && (
+                  <Link
+                    href={`/patients/${rec._id}`}
+                    className={styles.recordActionLink}
+                  >
+                    <span>History</span>
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+            );
+          }
+
+          return null;
+        })}
+      </div>
+    </div>
+  );
 }
 
 export default function AssistantPage() {
@@ -309,6 +493,12 @@ export default function AssistantPage() {
           id: `m-${Date.now()}`,
           role: 'model',
           text: res.reply,
+          intent: res.intent || 'GENERAL_CHAT',
+          queryPlan: res.queryPlan || null,
+          queryResults: res.queryResults || null,
+          suggestedPrompts: Array.isArray(res.suggestedPrompts)
+            ? res.suggestedPrompts
+            : [],
           modelUsed: res.modelUsed,
           fallbackAttempts: res.fallbackAttempts || 0,
           scopedPatients: res.scopedPatients || [],
@@ -364,21 +554,11 @@ export default function AssistantPage() {
   }
 
   function handleUseStarter(promptText) {
-    if (attachedPatients.length === 0) {
-      const next = `@ ${promptText}`;
-      setInput(next);
-      setMentionPage(1);
-      setMentionState({ query: '', atIndex: 0, endIndex: 1 });
-      requestAnimationFrame(() => {
-        if (inputRef.current) {
-          inputRef.current.focus();
-          inputRef.current.setSelectionRange(1, 1);
-        }
-      });
-    } else {
-      setInput(promptText);
-      inputRef.current?.focus();
-    }
+    setInput(promptText);
+    setMentionState(null);
+    setMentionResults([]);
+    setMentionPage(1);
+    inputRef.current?.focus();
   }
 
   async function handleCopyReply(id, text) {
@@ -560,13 +740,13 @@ export default function AssistantPage() {
                   <MessageSquareText size={24} />
                 </span>
                 <h3 className={styles.emptyHeading}>
-                  Ask about any patient record.
+                  Ask the clinic assistant anything.
                 </h3>
                 <p className={styles.emptySub}>
-                  Type <span className={styles.inlineKey}>@</span> to search and
-                  attach a patient. The assistant strictly reads only the
-                  mentioned patient&apos;s appointments, bills, and doctor
-                  details—never the entire database.
+                  Send any question directly, or type{' '}
+                  <span className={styles.inlineKey}>@</span> to attach a
+                  specific patient&apos;s appointments, bills, and doctor
+                  details in read-only mode.
                 </p>
 
                 <div className={styles.starterGrid}>
@@ -622,18 +802,108 @@ export default function AssistantPage() {
                   );
                 }
 
+                const hasRecords = Boolean(
+                  msg.queryResults &&
+                    !msg.queryResults.blocked &&
+                    msg.queryResults.records?.length > 0
+                );
+                const isEmergency = msg.intent === 'EMERGENCY_ALERT';
+                const isWriteBlocked = msg.intent === 'WRITE_ACTION_BLOCKED';
+                const leadText = getLeadReplyText(msg.text, hasRecords);
+
                 return (
                   <div key={msg.id} className={styles.msgBotWrap}>
-                    <span className={styles.botMonogram} aria-hidden="true">
-                      <MessageSquareText size={16} />
+                    <span
+                      className={`${styles.botMonogram} ${
+                        isEmergency
+                          ? styles.monogramAlert
+                          : isWriteBlocked
+                          ? styles.monogramBlocked
+                          : ''
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isEmergency ? (
+                        <AlertTriangle size={16} />
+                      ) : isWriteBlocked ? (
+                        <ShieldAlert size={16} />
+                      ) : (
+                        <MessageSquareText size={16} />
+                      )}
                     </span>
                     <div className={styles.botBody}>
-                      <div className={styles.botContent}>{msg.text}</div>
+                      <div
+                        className={`${styles.botContent} ${
+                          isEmergency
+                            ? styles.botContentAlert
+                            : isWriteBlocked
+                            ? styles.botContentBlocked
+                            : ''
+                        }`}
+                      >
+                        {isEmergency && (
+                          <div className={styles.intentBannerAlert}>
+                            Emergency Escalation — Seek immediate clinical care
+                          </div>
+                        )}
+                        {isWriteBlocked && (
+                          <div className={styles.intentBannerBlocked}>
+                            Read-Only Mode — Changes must be made on desk pages
+                          </div>
+                        )}
+                        <div>{leadText}</div>
+                        {isWriteBlocked && (
+                          <div className={styles.quickNavLinks}>
+                            <Link href="/booking" className={styles.quickNavChip}>
+                              Open /booking
+                            </Link>
+                            <Link href="/queue" className={styles.quickNavChip}>
+                              Open /queue
+                            </Link>
+                            <Link href="/patients" className={styles.quickNavChip}>
+                              Open /patients
+                            </Link>
+                          </div>
+                        )}
+                      </div>
+
+                      <StructuredQueryResults queryResults={msg.queryResults} />
+
+                      {msg.queryPlan && msg.queryPlan.model !== 'None' && (
+                        <details className={styles.planDetails}>
+                          <summary className={styles.planSummary}>
+                            Read-only query plan: {msg.queryPlan.model} (limit{' '}
+                            {msg.queryPlan.limit ?? 10})
+                          </summary>
+                          <pre className={styles.planPre}>
+                            {JSON.stringify(msg.queryPlan, null, 2)}
+                          </pre>
+                        </details>
+                      )}
+
                       <div className={styles.botFooter}>
                         <div className={styles.botMetaGroup}>
                           {msg.modelUsed && (
                             <span className={styles.modelPill}>
                               {msg.modelUsed}
+                            </span>
+                          )}
+                          {msg.intent && msg.intent !== 'GENERAL_CHAT' && (
+                            <span
+                              className={`${styles.intentBadge} ${
+                                msg.intent === 'EMERGENCY_ALERT'
+                                  ? styles.intentAlert
+                                  : msg.intent === 'WRITE_ACTION_BLOCKED'
+                                  ? styles.intentBlocked
+                                  : styles.intentQuery
+                              }`}
+                            >
+                              {msg.intent.replace(/_/g, ' ')}
+                            </span>
+                          )}
+                          {msg.queryResults && !msg.queryResults.blocked && (
+                            <span className={styles.modelPill}>
+                              {msg.queryResults.count} {msg.queryResults.model}
                             </span>
                           )}
                           {msg.scopedPatients?.map((p) => (
@@ -666,6 +936,24 @@ export default function AssistantPage() {
                           )}
                         </button>
                       </div>
+
+                      {msg.suggestedPrompts?.length > 0 && (
+                        <div className={styles.followUpRow}>
+                          {msg.suggestedPrompts.map((prompt) => (
+                            <button
+                              key={prompt}
+                              type="button"
+                              onClick={() => {
+                                setInput(prompt);
+                                inputRef.current?.focus();
+                              }}
+                              className={styles.followUpChip}
+                            >
+                              {prompt}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -675,25 +963,12 @@ export default function AssistantPage() {
             {sending && (
               <div className={styles.msgBotWrap}>
                 <span className={styles.botMonogram} aria-hidden="true">
-                  <Loader2
-                    size={16}
-                    className={styles.spinner}
-                    aria-hidden="true"
-                  />
+                  <MessageSquareText size={16} />
                 </span>
-                <div className={styles.thinkingCard}>
-                  <span className={styles.thinkingLabel}>
-                    Reading scoped records &amp; preparing response...
-                  </span>
-                  <div className={styles.shimmerLines} aria-hidden="true">
-                    <div
-                      className={`${styles.shimmerBar} ${styles.shimmerLong}`}
-                    />
-                    <div
-                      className={`${styles.shimmerBar} ${styles.shimmerMid}`}
-                    />
-                  </div>
-                </div>
+                <AiThinkingIndicator
+                  hasScope={attachedPatients.length > 0}
+                  patientCount={attachedPatients.length}
+                />
               </div>
             )}
 
@@ -832,7 +1107,7 @@ export default function AssistantPage() {
                 value={input}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
-                placeholder="Type @ to attach a patient, then ask about appointments, bills, or doctors..."
+                placeholder="Ask anything, or optionally type @ to attach a patient..."
                 className={styles.textarea}
                 disabled={sending}
                 aria-label="Message clinic AI assistant"
