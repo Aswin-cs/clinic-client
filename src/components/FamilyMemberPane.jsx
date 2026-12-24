@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle, Check, X } from 'lucide-react';
+import { AlertCircle, Check, Droplet, X } from 'lucide-react';
 import { createPatient } from '@/lib/api';
 import styles from '@/app/(desk)/booking/booking.module.css';
 
 const GENDERS = ['Male', 'Female', 'Other'];
 const RELATIONS = ['Self', 'Spouse', 'Child', 'Parent'];
+const ABO_GROUPS = ['A', 'B', 'AB', 'O'];
+const RH_FACTORS = ['+', '-'];
 const MEDICAL_ALERT_PRESETS = [
   { label: 'Diabetes', kind: 'chronic' },
   { label: 'Hypertension', kind: 'chronic' },
@@ -25,10 +27,15 @@ export default function FamilyMemberPane({
   const [age, setAge] = useState('');
   const [gender, setGender] = useState('Female');
   const [relation, setRelation] = useState('Parent');
+  const [aboGroup, setAboGroup] = useState('');
+  const [rhFactor, setRhFactor] = useState('+');
   const [selectedAlerts, setSelectedAlerts] = useState([]);
+  const [allergiesInput, setAllergiesInput] = useState('');
   const [customAlert, setCustomAlert] = useState('');
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+
+  const bloodGroup = aboGroup ? `${aboGroup}${rhFactor}` : '';
 
   const toggleAlert = (label) => {
     setSelectedAlerts((prev) =>
@@ -64,6 +71,17 @@ export default function FamilyMemberPane({
       }
     }
 
+    const extraAllergies = allergiesInput
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    for (const item of extraAllergies) {
+      if (!allergies.includes(item)) {
+        allergies.push(item);
+      }
+    }
+
     const extraItems = customAlert
       .split(',')
       .map((s) => s.trim())
@@ -71,7 +89,9 @@ export default function FamilyMemberPane({
 
     for (const item of extraItems) {
       if (/allergy/i.test(item)) {
-        allergies.push(item);
+        if (!allergies.includes(item)) {
+          allergies.push(item);
+        }
       } else {
         chronicConditions.push(item);
       }
@@ -85,6 +105,7 @@ export default function FamilyMemberPane({
         age: numericAge,
         gender,
         relation,
+        bloodGroup,
         allergies,
         chronicConditions,
       });
@@ -214,6 +235,83 @@ export default function FamilyMemberPane({
             </div>
           </div>
 
+          {/* Compact Single-Row Blood Group (ABO + Rh) Toggle */}
+          <div className={styles.fieldGroup}>
+            <div className={styles.bloodGroupHeader}>
+              <span className={styles.bloodGroupTitle}>
+                <Droplet size={14} className={styles.bloodDropIcon} aria-hidden="true" />
+                <span>Blood Group</span>
+              </span>
+              {bloodGroup ? (
+                <div className={styles.bloodSelectedRow}>
+                  <span className={styles.bloodValueBadge}>{bloodGroup}</span>
+                  <button
+                    type="button"
+                    onClick={() => setAboGroup('')}
+                    className={styles.bloodClearBtn}
+                  >
+                    Clear
+                  </button>
+                </div>
+              ) : (
+                <span className={styles.medicalHint}>Optional</span>
+              )}
+            </div>
+
+            <div className={styles.bloodCompactRow}>
+              <div
+                role="radiogroup"
+                aria-label="ABO blood group"
+                className={styles.aboSegment}
+              >
+                {ABO_GROUPS.map((grp) => {
+                  const active = aboGroup === grp;
+                  return (
+                    <button
+                      key={grp}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() =>
+                        setAboGroup((prev) => (prev === grp ? '' : grp))
+                      }
+                      className={`${styles.bloodSegBtn} ${
+                        active ? styles.bloodSegBtnActive : ''
+                      }`}
+                    >
+                      {grp}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="radiogroup"
+                aria-label="Rh factor"
+                className={styles.rhSegment}
+              >
+                {RH_FACTORS.map((rh) => {
+                  const active = Boolean(aboGroup) && rhFactor === rh;
+                  return (
+                    <button
+                      key={rh}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setRhFactor(rh)}
+                      className={`${styles.bloodSegBtn} ${
+                        active ? styles.bloodSegRhActive : ''
+                      }`}
+                      title={rh === '+' ? 'Positive (+)' : 'Negative (-)'}
+                    >
+                      {rh === '+' ? '+' : '−'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
           {/* Medical Alerts Section */}
           <div className={styles.medicalBox}>
             <div className={styles.medicalHeader}>
@@ -252,15 +350,29 @@ export default function FamilyMemberPane({
             </div>
 
             <div className={styles.customAlertWrap}>
-              <label htmlFor="custom-allergy-input" className={styles.srOnly}>
-                Custom allergy or condition
+              <label htmlFor="patient-allergies-input" className={styles.fieldLabel}>
+                Allergies (comma-separated)
+              </label>
+              <input
+                id="patient-allergies-input"
+                type="text"
+                value={allergiesInput}
+                onChange={(e) => setAllergiesInput(e.target.value)}
+                placeholder="e.g. Penicillin, Dust, Peanuts"
+                className={styles.customAlertInput}
+              />
+            </div>
+
+            <div className={styles.customAlertWrap}>
+              <label htmlFor="custom-allergy-input" className={styles.fieldLabel}>
+                Chronic Conditions (comma-separated)
               </label>
               <input
                 id="custom-allergy-input"
                 type="text"
                 value={customAlert}
                 onChange={(e) => setCustomAlert(e.target.value)}
-                placeholder="Add custom allergy or condition..."
+                placeholder="e.g. Diabetes, Hypertension, Asthma"
                 className={styles.customAlertInput}
               />
             </div>

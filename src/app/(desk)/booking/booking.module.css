@@ -3,7 +3,7 @@
   grid-template-columns: 1fr;
   gap: 24px;
   align-items: start;
-  max-width: 1280px;
+  max-width: 1360px;
   margin: 0 auto;
 }
 
@@ -12,7 +12,7 @@
   grid-template-columns: 1fr;
   gap: 24px;
   align-items: start;
-  max-width: 1280px;
+  max-width: 1360px;
   margin: 0 auto;
 }
 
@@ -82,54 +82,59 @@
 
 /* Cards */
 .card {
-  border-radius: 16px;
+  border-radius: 20px;
   background-color: var(--surface-container-lowest);
-  border: 1px solid rgba(190, 201, 200, 0.6);
-  padding: 24px;
+  border: 1px solid #d4e0de;
+  padding: 26px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
+  box-shadow: 0 1px 2px rgba(15, 29, 29, 0.03), 0 8px 24px rgba(15, 29, 29, 0.03);
 }
 
 .queueCard {
-  border-radius: 16px;
+  border-radius: 20px;
   background-color: var(--surface-container-lowest);
-  border: 1px solid rgba(190, 201, 200, 0.6);
+  border: 1px solid #d4e0de;
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: 0 1px 2px rgba(15, 29, 29, 0.03), 0 8px 24px rgba(15, 29, 29, 0.03);
 }
 
 .supportingCard {
-  border-radius: 24px;
+  border-radius: 20px;
   background-color: var(--surface-container-lowest);
-  border: 1px solid rgba(190, 201, 200, 0.7);
+  border: 1px solid #cddbd9;
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+  box-shadow: 0 1px 2px rgba(15, 29, 29, 0.04), 0 12px 30px rgba(15, 29, 29, 0.05);
 }
 
 .cardHeader {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e6efed;
 }
 
 .cardHeading {
   font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 600;
-  color: var(--on-surface);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: #102020;
 }
 
 .cardSubheading {
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: 0.25px;
-  color: var(--on-surface-variant);
+  font-size: 13px;
+  line-height: 19px;
+  color: #4f6361;
 }
 
 /* Top Mobile Lookup Row */
@@ -157,18 +162,21 @@
 .phoneInputBox {
   display: flex;
   align-items: center;
+  min-height: 48px;
   border-radius: 12px;
-  border: 1px solid var(--outline);
-  background-color: var(--surface-container-lowest);
-  padding: 12px 16px;
-  gap: 8px;
+  border: 1px solid #bfd0ce;
+  background-color: #f9fcfb;
+  padding: 10px 16px;
+  gap: 10px;
   transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms cubic-bezier(0.2, 0, 0, 1),
     box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .phoneInputBox:focus-within {
+  background-color: #ffffff;
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(0, 106, 106, 0.2);
+  box-shadow: 0 0 0 3px rgba(0, 106, 106, 0.14);
 }
 
 .phonePrefix {
@@ -354,9 +362,9 @@
 /* Inline OTP Card */
 .otpBar {
   border-radius: 16px;
-  background-color: var(--surface-container-low);
-  border: 1px solid rgba(190, 201, 200, 0.75);
-  padding: 18px 20px;
+  background-color: #f3f9f8;
+  border: 1px solid #bed4d1;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1555,6 +1563,138 @@
   color: var(--on-surface-variant);
 }
 
+/* Blood Group Compact Single-Row (ABO + Rh) Toggle */
+.bloodGroupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.bloodGroupTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+}
+
+.bloodDropIcon {
+  color: #b42318;
+}
+
+.bloodSelectedRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bloodValueBadge {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #004747;
+  background-color: #d8f2f0;
+  border-radius: 9999px;
+  padding: 2px 8px;
+}
+
+.bloodClearBtn {
+  border: 0;
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.bloodClearBtn:hover {
+  background-color: #e6f5f4;
+}
+
+.bloodCompactRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aboSegment {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 12px;
+  background-color: #eef4f3;
+  border: 1px solid #d2dfdd;
+  gap: 2px;
+}
+
+.rhSegment {
+  width: 84px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 12px;
+  background-color: #eef4f3;
+  border: 1px solid #d2dfdd;
+  gap: 2px;
+}
+
+.bloodSegBtn {
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #465b59;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+}
+
+.bloodSegBtn:hover {
+  color: #102020;
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+.bloodSegBtn:active {
+  transform: scale(0.94);
+}
+
+.bloodSegBtnActive {
+  background-color: #006a6a;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 106, 106, 0.2);
+}
+
+.bloodSegBtnActive:hover {
+  background-color: #005b5b;
+  color: #ffffff;
+}
+
+.bloodSegRhActive {
+  background-color: #ffffff;
+  color: #b42318;
+  box-shadow: 0 1px 4px rgba(15, 29, 29, 0.12);
+}
+
+.bloodSegRhActive:hover {
+  background-color: #ffffff;
+  color: #912018;
+}
+
 .alertToggleChip {
   display: inline-flex;
   align-items: center;
@@ -1591,25 +1731,29 @@
 }
 
 .customAlertWrap {
-  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
 }
 
 .customAlertInput {
   width: 100%;
-  border-radius: 12px;
-  border: 1px solid var(--outline);
+  border-radius: 10px;
+  border: 1px solid #bfd0ce;
   background-color: var(--surface-container-lowest);
-  padding: 8px 12px;
+  padding: 9px 12px;
   font-family: inherit;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--on-surface);
+  font-size: 13px;
+  line-height: 18px;
+  color: #102020;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .customAlertInput:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(0, 106, 106, 0.2);
+  box-shadow: 0 0 0 3px rgba(0, 106, 106, 0.14);
 }
 
 .supportingFooter {
@@ -1662,27 +1806,35 @@
 
 @media (min-width: 1024px) {
   .gridDefault {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+    gap: 24px;
   }
 
   .bookingColDefault {
-    grid-column: span 7 / span 7;
+    grid-column: auto;
+  }
+
+  .queueCol,
+  .supportingCol {
+    position: sticky;
+    top: 24px;
   }
 
   .queueCol {
-    grid-column: span 5 / span 5;
+    grid-column: auto;
   }
 
   .gridSupporting {
-    grid-template-columns: repeat(11, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr);
+    gap: 24px;
   }
 
   .bookingColSupporting {
-    grid-column: span 6 / span 6;
+    grid-column: auto;
   }
 
   .supportingCol {
-    grid-column: span 5 / span 5;
+    grid-column: auto;
   }
 }
 
@@ -1793,8 +1945,7 @@
 }
 
 .draftSlotCard {
-  animation: cardPopIn 220ms cubic-bezier(0.2, 0, 0, 1),
-    activeSlotGlow 2.2s ease-in-out infinite;
+  animation: cardPopIn 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* Live queue items */

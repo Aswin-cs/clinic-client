@@ -243,12 +243,37 @@ function StructuredQueryResults({ queryResults }) {
           }
 
           if (model === 'Patient') {
+            const conditions = Array.isArray(rec.chronicConditions)
+              ? rec.chronicConditions
+              : [];
+            const allergies = Array.isArray(rec.allergies) ? rec.allergies : [];
             return (
               <div key={key} className={styles.recordRow}>
                 <div className={styles.recordMain}>
                   <div className={styles.recordPrimary}>
                     <span>{rec.fullName}</span>
                     <span className={styles.recordUhid}>{rec.uhid}</span>
+                    {rec.bloodGroup && (
+                      <span className={`${styles.statusPill} ${styles.pillInfo}`}>
+                        {rec.bloodGroup}
+                      </span>
+                    )}
+                    {conditions.map((c) => (
+                      <span
+                        key={`cond-${c}`}
+                        className={`${styles.statusPill} ${styles.pillPartial}`}
+                      >
+                        {c}
+                      </span>
+                    ))}
+                    {allergies.map((a) => (
+                      <span
+                        key={`alg-${a}`}
+                        className={`${styles.statusPill} ${styles.pillPending}`}
+                      >
+                        {a}
+                      </span>
+                    ))}
                   </div>
                   <div className={styles.recordMeta}>
                     {rec.relation} • {rec.age}
