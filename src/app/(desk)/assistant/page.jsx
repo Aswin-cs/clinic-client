@@ -23,10 +23,13 @@ import {
   ShieldAlert,
   Stethoscope,
   UserRound,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import useDebounce from '@/hooks/useDebounce';
 import AiThinkingIndicator from '@/components/AiThinkingIndicator';
+import { playCompletionChime } from '@/lib/sound';
 import {
   askAssistant,
   getAssistantStatus,
@@ -279,6 +282,7 @@ export default function AssistantPage() {
   const [attachedPatients, setAttachedPatients] = useState([]);
   const [statusInfo, setStatusInfo] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   // @mention dropdown + pagination state
   const [mentionState, setMentionState] = useState(null);
@@ -504,6 +508,9 @@ export default function AssistantPage() {
           scopedPatients: res.scopedPatients || [],
         },
       ]);
+      if (soundEnabled) {
+        playCompletionChime();
+      }
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -515,6 +522,9 @@ export default function AssistantPage() {
             'Unable to reach the AI assistant right now. Please try again.',
         },
       ]);
+      if (soundEnabled) {
+        playCompletionChime({ isError: true });
+      }
     } finally {
       setSending(false);
     }
@@ -707,6 +717,20 @@ export default function AssistantPage() {
           </div>
 
           <div className={styles.canvasHeaderRight}>
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((prev) => !prev)}
+              className={styles.ghostBtn}
+              title={soundEnabled ? 'Mute completion sound' : 'Unmute completion sound'}
+              aria-pressed={soundEnabled}
+            >
+              {soundEnabled ? (
+                <Volume2 size={13} aria-hidden="true" />
+              ) : (
+                <VolumeX size={13} aria-hidden="true" />
+              )}
+              <span>{soundEnabled ? 'Sound On' : 'Muted'}</span>
+            </button>
             {messages.length > 0 && (
               <button
                 type="button"
