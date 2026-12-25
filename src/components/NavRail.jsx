@@ -8,6 +8,7 @@ import {
   Hospital,
   ListOrdered,
   MessageSquareText,
+  ReceiptIndianRupee,
 } from 'lucide-react';
 import styles from '@/app/(desk)/desk.module.css';
 
@@ -15,6 +16,7 @@ const NAV_ITEMS = [
   { href: '/booking', label: 'Booking', Icon: CalendarCheck },
   { href: '/queue', label: 'Queue', Icon: ListOrdered },
   { href: '/patients', label: 'Patients', Icon: ClipboardList },
+  { href: '/billing', label: 'Billing', Icon: ReceiptIndianRupee },
   { href: '/assistant', label: 'Assistant', Icon: MessageSquareText },
 ];
 

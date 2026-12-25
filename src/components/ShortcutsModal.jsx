@@ -12,6 +12,7 @@ const SHORTCUT_GROUPS = [
       { label: 'Go to Queue Board', keys: ['Alt', '2'] },
       { label: 'Go to Patients Directory', keys: ['Alt', '3'] },
       { label: 'Go to AI Assistant', keys: ['Alt', '4'] },
+      { label: 'Go to Pharmacy Billing & Rx', keys: ['Alt', '5'] },
       { label: 'Go to Staff Login / Session', keys: ['Alt', 'L'] },
       { label: 'Toggle Shortcuts Help', keys: ['?'] },
     ],

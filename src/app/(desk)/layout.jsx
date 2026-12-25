@@ -18,6 +18,7 @@ const PAGE_LABELS = [
   { prefix: '/booking', label: 'Reception Desk Booking' },
   { prefix: '/queue', label: "Today's Queue Board" },
   { prefix: '/patients', label: 'Patient Clinical History & Billing' },
+  { prefix: '/billing', label: 'Pharmacy Billing & Prescriptions' },
   { prefix: '/assistant', label: 'Clinic AI Assistant (Read-Only)' },
   { prefix: '/staff', label: 'Staff Directory' },
 ];
@@ -79,6 +80,11 @@ export default function DeskLayout({ children }) {
         if (key === '4') {
           e.preventDefault();
           router.push('/assistant');
+          return;
+        }
+        if (key === '5') {
+          e.preventDefault();
+          router.push('/billing');
           return;
         }
         if (key === 'l') {

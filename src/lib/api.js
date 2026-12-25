@@ -77,6 +77,24 @@ export function getVisitByAppointment(appointmentId) {
   return apiFetch(`/clinic/visits/${appointmentId}`);
 }
 
+export function getMedicines({ search = '', category = '', inStockOnly = false, page = 1, limit = 20 } = {}) {
+  const params = new URLSearchParams();
+  if (search.trim()) params.set('search', search.trim());
+  if (category.trim()) params.set('category', category.trim());
+  if (inStockOnly) params.set('inStockOnly', 'true');
+  if (page && page > 1) params.set('page', String(page));
+  if (limit) params.set('limit', String(limit));
+  const qs = params.toString();
+  return apiFetch(`/clinic/medicines${qs ? `?${qs}` : ''}`);
+}
+
+export function saveVisitRecord(payload) {
+  return apiFetch('/clinic/visits', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
 export function createPatient(payload) {
   return apiFetch('/patients', {
     method: 'POST',
