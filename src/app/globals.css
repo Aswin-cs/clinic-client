@@ -42,6 +42,18 @@ a {
   text-decoration: none;
 }
 
+/* Hide native browser up/down spinner arrows on number inputs */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 @media (prefers-color-scheme: dark) {
   html {
     color-scheme: dark;

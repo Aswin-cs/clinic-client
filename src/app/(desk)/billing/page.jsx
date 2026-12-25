@@ -11,7 +11,6 @@ import {
   Pill,
   Plus,
   Printer,
-  ReceiptIndianRupee,
   Save,
   Search,
   Trash2,
@@ -29,6 +28,9 @@ import styles from './billing.module.css';
 
 const ROUTES = ['Oral', 'Topical', 'Sublingual', 'Inhalation', 'IV', 'IM', 'Drops', 'Other'];
 const TIMINGS = ['Before Food', 'After Food', 'With Food', 'Bedtime', 'Anytime'];
+const FREQ_PRESETS = ['1-0-1', '1-1-1', '1-0-0', '0-0-1', 'SOS'];
+const PAYMENT_METHODS = ['UPI', 'Cash', 'Card', 'None'];
+const MED_PAGE_LIMIT = 5;
 
 function inferRouteFromForm(form = '') {
   if (form === 'Inhaler') return 'Inhalation';
@@ -59,11 +61,18 @@ function BillingWorkspace() {
   const [clinicalNotes, setClinicalNotes] = useState('');
   const [prescriptions, setPrescriptions] = useState([]);
 
-  // Medicine search state
+  // Medicine search state (debounced + paginated)
   const [medQuery, setMedQuery] = useState('');
   const [medResults, setMedResults] = useState([]);
   const [medSearching, setMedSearching] = useState(false);
   const [showMedDropdown, setShowMedDropdown] = useState(false);
+  const [medPage, setMedPage] = useState(1);
+  const [medPagination, setMedPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: MED_PAGE_LIMIT,
+    totalPages: 1,
+  });
   const debouncedMedQuery = useDebounce(medQuery, 300);
 
   // Billing state
@@ -198,7 +207,7 @@ function BillingWorkspace() {
     };
   }, [selectedApptId]);
 
-  // Debounced medicine search against Medicine collection
+  // Debounced paginated medicine search against Medicine collection
   useEffect(() => {
     if (!showMedDropdown) return undefined;
     let cancelled = false;
@@ -208,13 +217,31 @@ function BillingWorkspace() {
       try {
         const res = await getMedicines({
           search: debouncedMedQuery,
-          limit: 12,
+          page: medPage,
+          limit: MED_PAGE_LIMIT,
         });
         if (!cancelled) {
-          setMedResults(Array.isArray(res?.medicines) ? res.medicines : []);
+          const list = Array.isArray(res?.medicines) ? res.medicines : [];
+          setMedResults(list);
+          setMedPagination(
+            res?.pagination || {
+              total: list.length,
+              page: medPage,
+              limit: MED_PAGE_LIMIT,
+              totalPages: 1,
+            }
+          );
         }
       } catch {
-        if (!cancelled) setMedResults([]);
+        if (!cancelled) {
+          setMedResults([]);
+          setMedPagination({
+            total: 0,
+            page: 1,
+            limit: MED_PAGE_LIMIT,
+            totalPages: 1,
+          });
+        }
       } finally {
         if (!cancelled) setMedSearching(false);
       }
@@ -223,7 +250,7 @@ function BillingWorkspace() {
     return () => {
       cancelled = true;
     };
-  }, [debouncedMedQuery, showMedDropdown]);
+  }, [debouncedMedQuery, showMedDropdown, medPage]);
 
   function handleAddMedicine(med) {
     setPrescriptions((prev) => {
@@ -242,7 +269,6 @@ function BillingWorkspace() {
           medicineId: med._id,
           medicineName: med.name,
           genericName: med.genericName,
-          strength: med.strength,
           unit: med.unit || 'Unit',
           unitPrice: Number(med.unitPrice || 0),
           dosage: med.strength || '',
@@ -256,6 +282,7 @@ function BillingWorkspace() {
       ];
     });
     setMedQuery('');
+    setMedPage(1);
     setShowMedDropdown(false);
   }
 
@@ -282,6 +309,10 @@ function BillingWorkspace() {
     ]);
     setNewChargeDesc('');
     setNewChargePrice('');
+  }
+
+  function handleRemoveExtraCharge(id) {
+    setExtraCharges((prev) => prev.filter((item) => item.id !== id));
   }
 
   const bmiPreview = useMemo(() => {
@@ -333,7 +364,13 @@ function BillingWorkspace() {
     const grandTotal = Math.max(0, subTotal - disc);
     const paid = Math.min(grandTotal, Math.max(0, Number(amountPaid) || 0));
     const due = Math.max(0, grandTotal - paid);
-    return { subTotal, disc, grandTotal, paid, due };
+    const statusLabel =
+      grandTotal > 0 && due === 0
+        ? 'Paid'
+        : paid > 0 && due > 0
+        ? 'Partially Paid'
+        : 'Pending';
+    return { subTotal, disc, grandTotal, paid, due, statusLabel };
   }, [billItems, discount, amountPaid]);
 
   async function handleSaveAll() {
@@ -405,27 +442,33 @@ function BillingWorkspace() {
   }
 
   const patient = selectedAppt?.patientId;
+  const statusPillClass =
+    totals.statusLabel === 'Paid'
+      ? styles.pillGreen
+      : totals.statusLabel === 'Partially Paid'
+      ? styles.pillAmber
+      : styles.pillRed;
 
   return (
-    <div className={styles.page}>
-      {/* Top Appointment Selection & Patient Safety Strip */}
-      <section className={styles.topStrip}>
-        <div className={styles.stripHeader}>
-          <div>
-            <h2 className={styles.heading}>Pharmacy Billing &amp; Prescriptions</h2>
-            <p className={styles.subheading}>
-              Select an appointment, prescribe medicines from the catalog, and
-              save directly to <strong>VisitRecord</strong> &amp; <strong>Bill</strong>.
-            </p>
-          </div>
-          {existingInvoice && (
-            <span className={`${styles.pill} ${styles.pillTeal}`}>
-              {existingInvoice}
+    <article className={styles.sheet}>
+      {/* Invoice Top Header */}
+      <header className={styles.header}>
+        <div className={styles.headerBrand}>
+          <div className={styles.titleRow}>
+            <h2 className={styles.pageTitle}>Pharmacy Bill &amp; e-Rx</h2>
+            <span className={`${styles.pill} ${statusPillClass}`}>
+              {totals.statusLabel}
             </span>
-          )}
+          </div>
+          <p className={styles.pageSub}>
+            Arogya Dental &amp; Medical Clinic • Itemized prescription invoice
+          </p>
         </div>
 
-        <div className={styles.apptSelectRow}>
+        <div className={styles.headerRight}>
+          {existingInvoice && (
+            <span className={styles.invoiceBadge}>{existingInvoice}</span>
+          )}
           <select
             value={selectedApptId}
             onChange={(e) => setSelectedApptId(e.target.value)}
@@ -434,65 +477,20 @@ function BillingWorkspace() {
             aria-label="Select appointment"
           >
             <option value="">
-              {loadingAppts ? 'Loading appointments...' : 'Select an appointment...'}
+              {loadingAppts
+                ? 'Loading appointments...'
+                : 'Select an appointment...'}
             </option>
             {appointments.map((appt) => (
               <option key={appt._id} value={appt._id}>
-                #{appt.tokenNumber ?? '—'} • {appt.patientId?.fullName || 'Patient'} •{' '}
+                #{appt.tokenNumber ?? '—'} •{' '}
+                {appt.patientId?.fullName || 'Patient'} •{' '}
                 {appt.doctorId?.name || 'Doctor'} [{appt.status}]
               </option>
             ))}
           </select>
-
-          {selectedApptId && (
-            <Link
-              href={`/print/${selectedApptId}`}
-              className={styles.secondaryBtn}
-            >
-              <Printer size={15} aria-hidden="true" />
-              <span>Print Receipt</span>
-            </Link>
-          )}
         </div>
-
-        {patient && (
-          <div className={styles.patientAlertBar}>
-            <div className={styles.patientMetaLeft}>
-              <span className={styles.patientName}>{patient.fullName}</span>
-              <span className={`${styles.pill} ${styles.pillTeal}`}>
-                {patient.uhid}
-              </span>
-              <span>
-                {patient.age}
-                {patient.gender?.[0] || ''} • {patient.phone}
-              </span>
-              {patient.bloodGroup && (
-                <span className={`${styles.pill} ${styles.pillBlue}`}>
-                  {patient.bloodGroup}
-                </span>
-              )}
-              {(patient.chronicConditions || []).map((c) => (
-                <span key={c} className={`${styles.pill} ${styles.pillAmber}`}>
-                  {c}
-                </span>
-              ))}
-              {(patient.allergies || []).map((a) => (
-                <span key={a} className={`${styles.pill} ${styles.pillRed}`}>
-                  Allergy: {a}
-                </span>
-              ))}
-            </div>
-
-            <Link
-              href={`/patients/${patient._id}`}
-              className={styles.historyLink}
-            >
-              <span>Full History</span>
-              <ArrowUpRight size={13} aria-hidden="true" />
-            </Link>
-          </div>
-        )}
-      </section>
+      </header>
 
       {saveMessage && (
         <div className={styles.alertSuccess} role="status">
@@ -508,271 +506,425 @@ function BillingWorkspace() {
         </div>
       )}
 
-      <div className={styles.layout}>
-        {/* Left Column: Vitals, Diagnosis & Medicine Prescriptions */}
-        <div className={styles.leftCol}>
-          <section className={styles.card}>
-            <header className={styles.cardHeader}>
-              <div className={styles.cardTitleGroup}>
-                <Activity size={17} color="#006a6a" aria-hidden="true" />
-                <h3 className={styles.cardTitle}>Vitals &amp; Diagnosis</h3>
+      {/* Billed To & Provider Info */}
+      {patient && (
+        <section className={styles.section}>
+          <div className={styles.metaGrid}>
+            <div className={styles.metaCard}>
+              <span className={styles.metaLabel}>Billed To (Patient)</span>
+              <div className={styles.patientRow}>
+                <span className={styles.patientName}>{patient.fullName}</span>
+                <span className={styles.uhidMono}>{patient.uhid}</span>
+                {patient.bloodGroup && (
+                  <span className={`${styles.pill} ${styles.pillBlue}`}>
+                    {patient.bloodGroup}
+                  </span>
+                )}
               </div>
-              {bmiPreview && (
-                <span className={`${styles.pill} ${styles.pillTeal}`}>
-                  BMI: {bmiPreview}
-                </span>
-              )}
-            </header>
-
-            <div className={styles.vitalsGrid}>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>BP</label>
-                <input
-                  type="text"
-                  placeholder="120/80"
-                  value={vitals.bloodPressure}
-                  onChange={(e) =>
-                    setVitals((p) => ({ ...p, bloodPressure: e.target.value }))
-                  }
-                  className={styles.input}
-                />
-              </div>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Temp (°F)</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  placeholder="98.6"
-                  value={vitals.temperatureF}
-                  onChange={(e) =>
-                    setVitals((p) => ({ ...p, temperatureF: e.target.value }))
-                  }
-                  className={styles.input}
-                />
-              </div>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Pulse</label>
-                <input
-                  type="number"
-                  placeholder="72"
-                  value={vitals.pulseBpm}
-                  onChange={(e) =>
-                    setVitals((p) => ({ ...p, pulseBpm: e.target.value }))
-                  }
-                  className={styles.input}
-                />
-              </div>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>SpO₂ (%)</label>
-                <input
-                  type="number"
-                  placeholder="98"
-                  value={vitals.spo2Percent}
-                  onChange={(e) =>
-                    setVitals((p) => ({ ...p, spo2Percent: e.target.value }))
-                  }
-                  className={styles.input}
-                />
-              </div>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Weight (kg)</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  placeholder="65"
-                  value={vitals.weightKg}
-                  onChange={(e) =>
-                    setVitals((p) => ({ ...p, weightKg: e.target.value }))
-                  }
-                  className={styles.input}
-                />
-              </div>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Height (cm)</label>
-                <input
-                  type="number"
-                  placeholder="170"
-                  value={vitals.heightCm}
-                  onChange={(e) =>
-                    setVitals((p) => ({ ...p, heightCm: e.target.value }))
-                  }
-                  className={styles.input}
-                />
-              </div>
-            </div>
-
-            <div className={styles.diagnosisRow}>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Primary Diagnosis</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Acute viral fever"
-                  value={diagnosis}
-                  onChange={(e) => setDiagnosis(e.target.value)}
-                  className={styles.input}
-                />
-              </div>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Clinical Notes</label>
-                <input
-                  type="text"
-                  placeholder="Examination notes or advice..."
-                  value={clinicalNotes}
-                  onChange={(e) => setClinicalNotes(e.target.value)}
-                  className={styles.input}
-                />
-              </div>
-            </div>
-          </section>
-
-          <section className={styles.card}>
-            <header className={styles.cardHeader}>
-              <div className={styles.cardTitleGroup}>
-                <Pill size={17} color="#006a6a" aria-hidden="true" />
-                <h3 className={styles.cardTitle}>Prescribed Medicines</h3>
-              </div>
-              <span className={styles.cardSub}>
-                {prescriptions.length} item{prescriptions.length === 1 ? '' : 's'}
+              <span className={styles.metaSub}>
+                {patient.age}
+                {patient.gender?.[0] || ''} • {patient.phone}
               </span>
-            </header>
+              {(patient.chronicConditions?.length > 0 ||
+                patient.allergies?.length > 0) && (
+                <div className={styles.alertPillsRow}>
+                  {(patient.chronicConditions || []).map((c) => (
+                    <span key={c} className={`${styles.pill} ${styles.pillAmber}`}>
+                      {c}
+                    </span>
+                  ))}
+                  {(patient.allergies || []).map((a) => (
+                    <span key={a} className={`${styles.pill} ${styles.pillRed}`}>
+                      Allergy: {a}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <Link
+                href={`/patients/${patient._id}`}
+                className={styles.historyLink}
+              >
+                <span>Open Clinical History</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </Link>
+            </div>
 
-            {/* Debounced Medicine Search Picker */}
-            <div className={styles.searchBox}>
-              <div className={styles.searchInputWrap}>
-                <Search size={16} color="#556866" aria-hidden="true" />
-                <input
-                  type="text"
-                  value={medQuery}
-                  onFocus={() => setShowMedDropdown(true)}
-                  onBlur={() => setTimeout(() => setShowMedDropdown(false), 160)}
-                  onChange={(e) => {
-                    setMedQuery(e.target.value);
-                    setShowMedDropdown(true);
-                  }}
-                  placeholder="Search medicines by name, generic, category, or code..."
-                  className={styles.searchInput}
-                />
+            <div className={styles.metaCard}>
+              <span className={styles.metaLabel}>Consulting Provider</span>
+              <span className={styles.patientName}>
+                {selectedAppt?.doctorId?.name || 'Consulting Doctor'}
+              </span>
+              <span className={styles.metaSub}>
+                {selectedAppt?.doctorId?.specialization || 'General Practice'}
+              </span>
+              <span className={styles.metaSub}>
+                Token #{selectedAppt?.tokenNumber ?? '—'} • Consultation Fee ₹
+                {selectedAppt?.doctorId?.consultationFee ?? 0}
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Triage Vitals & Diagnosis */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionTitleGroup}>
+            <Activity size={16} color="#006a6a" aria-hidden="true" />
+            <h3 className={styles.sectionTitle}>Vitals &amp; Diagnosis</h3>
+          </div>
+          {bmiPreview && (
+            <span className={`${styles.pill} ${styles.pillTeal}`}>
+              BMI {bmiPreview}
+            </span>
+          )}
+        </div>
+
+        <div className={styles.vitalsGrid}>
+          <div className={styles.vitalCell}>
+            <span className={styles.vitalLabel}>BP</span>
+            <div className={styles.vitalInputRow}>
+              <input
+                type="text"
+                placeholder="120/80"
+                value={vitals.bloodPressure}
+                onChange={(e) =>
+                  setVitals((p) => ({ ...p, bloodPressure: e.target.value }))
+                }
+                className={styles.vitalInput}
+              />
+            </div>
+          </div>
+          <div className={styles.vitalCell}>
+            <span className={styles.vitalLabel}>Temp</span>
+            <div className={styles.vitalInputRow}>
+              <input
+                type="number"
+                step="0.1"
+                placeholder="98.6"
+                value={vitals.temperatureF}
+                onChange={(e) =>
+                  setVitals((p) => ({ ...p, temperatureF: e.target.value }))
+                }
+                className={styles.vitalInput}
+              />
+              <span className={styles.vitalUnit}>°F</span>
+            </div>
+          </div>
+          <div className={styles.vitalCell}>
+            <span className={styles.vitalLabel}>Pulse</span>
+            <div className={styles.vitalInputRow}>
+              <input
+                type="number"
+                placeholder="72"
+                value={vitals.pulseBpm}
+                onChange={(e) =>
+                  setVitals((p) => ({ ...p, pulseBpm: e.target.value }))
+                }
+                className={styles.vitalInput}
+              />
+              <span className={styles.vitalUnit}>bpm</span>
+            </div>
+          </div>
+          <div className={styles.vitalCell}>
+            <span className={styles.vitalLabel}>SpO₂</span>
+            <div className={styles.vitalInputRow}>
+              <input
+                type="number"
+                placeholder="98"
+                value={vitals.spo2Percent}
+                onChange={(e) =>
+                  setVitals((p) => ({ ...p, spo2Percent: e.target.value }))
+                }
+                className={styles.vitalInput}
+              />
+              <span className={styles.vitalUnit}>%</span>
+            </div>
+          </div>
+          <div className={styles.vitalCell}>
+            <span className={styles.vitalLabel}>Weight</span>
+            <div className={styles.vitalInputRow}>
+              <input
+                type="number"
+                step="0.1"
+                placeholder="65"
+                value={vitals.weightKg}
+                onChange={(e) =>
+                  setVitals((p) => ({ ...p, weightKg: e.target.value }))
+                }
+                className={styles.vitalInput}
+              />
+              <span className={styles.vitalUnit}>kg</span>
+            </div>
+          </div>
+          <div className={styles.vitalCell}>
+            <span className={styles.vitalLabel}>Height</span>
+            <div className={styles.vitalInputRow}>
+              <input
+                type="number"
+                placeholder="170"
+                value={vitals.heightCm}
+                onChange={(e) =>
+                  setVitals((p) => ({ ...p, heightCm: e.target.value }))
+                }
+                className={styles.vitalInput}
+              />
+              <span className={styles.vitalUnit}>cm</span>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.diagnosisGrid}>
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel}>Primary Diagnosis</label>
+            <input
+              type="text"
+              placeholder="e.g. Acute viral fever"
+              value={diagnosis}
+              onChange={(e) => setDiagnosis(e.target.value)}
+              className={styles.input}
+            />
+          </div>
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel}>Clinical Notes</label>
+            <input
+              type="text"
+              placeholder="Exam findings or advice..."
+              value={clinicalNotes}
+              onChange={(e) => setClinicalNotes(e.target.value)}
+              className={styles.input}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Itemized Medicines & Billing Table */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionTitleGroup}>
+            <Pill size={16} color="#006a6a" aria-hidden="true" />
+            <h3 className={styles.sectionTitle}>
+              Itemized Bill &amp; Prescriptions
+            </h3>
+          </div>
+          <span className={`${styles.pill} ${styles.pillTeal}`}>
+            {billItems.length} line item{billItems.length === 1 ? '' : 's'}
+          </span>
+        </div>
+
+        {/* Debounced Paginated Medicine Search */}
+        <div className={styles.searchBox}>
+          <div className={styles.searchInputWrap}>
+            <Search size={17} color="#4e6361" aria-hidden="true" />
+            <input
+              type="text"
+              value={medQuery}
+              onFocus={() => setShowMedDropdown(true)}
+              onBlur={() => setTimeout(() => setShowMedDropdown(false), 160)}
+              onChange={(e) => {
+                setMedQuery(e.target.value);
+                setMedPage(1);
+                setShowMedDropdown(true);
+              }}
+              placeholder="Search and add medicine by name, generic, category, or SKU..."
+              className={styles.searchInput}
+            />
+          </div>
+
+          {showMedDropdown && (
+            <div className={styles.resultsDropdown} role="listbox">
+              <div className={styles.resultsList}>
+                {medSearching ? (
+                  <div className={styles.dropdownEmpty}>
+                    Searching medicine catalog...
+                  </div>
+                ) : medResults.length === 0 ? (
+                  <div className={styles.dropdownEmpty}>
+                    No medicines found for &ldquo;{debouncedMedQuery}&rdquo;
+                  </div>
+                ) : (
+                  medResults.map((med) => {
+                    const lowStock =
+                      Number(med.stockQuantity) <=
+                      Number(med.minimumStockThreshold ?? 10);
+                    return (
+                      <button
+                        key={med._id}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          handleAddMedicine(med);
+                        }}
+                        className={styles.medResultBtn}
+                      >
+                        <div>
+                          <div className={styles.medResultName}>
+                            {med.name} ({med.strength})
+                          </div>
+                          <div className={styles.medResultSub}>
+                            {med.genericName} • {med.dosageForm} •{' '}
+                            {med.category}
+                          </div>
+                        </div>
+                        <div className={styles.medResultRight}>
+                          <span
+                            className={`${styles.pill} ${
+                              lowStock ? styles.pillAmber : styles.pillGreen
+                            }`}
+                          >
+                            Stock: {med.stockQuantity}
+                          </span>
+                          <span className={styles.medPrice}>
+                            ₹{med.unitPrice}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
               </div>
 
-              {showMedDropdown && (
-                <div className={styles.resultsDropdown} role="listbox">
-                  {medSearching ? (
-                    <div className={styles.dropdownEmpty}>
-                      Searching medicine catalog...
-                    </div>
-                  ) : medResults.length === 0 ? (
-                    <div className={styles.dropdownEmpty}>
-                      No medicines found for &ldquo;{debouncedMedQuery}&rdquo;
-                    </div>
-                  ) : (
-                    medResults.map((med) => {
-                      const lowStock =
-                        Number(med.stockQuantity) <=
-                        Number(med.minimumStockThreshold ?? 10);
-                      return (
-                        <button
-                          key={med._id}
-                          type="button"
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            handleAddMedicine(med);
-                          }}
-                          className={styles.medResultBtn}
-                        >
-                          <div>
-                            <div className={styles.medResultName}>
-                              {med.name} ({med.strength})
-                            </div>
-                            <div className={styles.medResultSub}>
-                              {med.genericName} • {med.dosageForm} •{' '}
-                              {med.category}
-                            </div>
-                          </div>
-                          <div className={styles.medResultRight}>
-                            <span
-                              className={`${styles.pill} ${
-                                lowStock ? styles.pillAmber : styles.pillGreen
-                              }`}
-                            >
-                              Stock: {med.stockQuantity}
-                            </span>
-                            <span className={styles.medPrice}>
-                              ₹{med.unitPrice}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })
-                  )}
+              {medPagination.total > 0 && (
+                <div className={styles.paginationFooter}>
+                  <span className={styles.paginationInfo}>
+                    Page {medPagination.page} of {medPagination.totalPages} •{' '}
+                    {medPagination.total} medicine
+                    {medPagination.total === 1 ? '' : 's'}
+                  </span>
+                  <div className={styles.paginationActions}>
+                    <button
+                      type="button"
+                      disabled={medSearching || medPagination.page <= 1}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setMedPage((prev) => Math.max(1, prev - 1));
+                      }}
+                      className={styles.pageBtn}
+                    >
+                      Prev
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        medSearching ||
+                        medPagination.page >= medPagination.totalPages
+                      }
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setMedPage((prev) =>
+                          Math.min(medPagination.totalPages, prev + 1)
+                        );
+                      }}
+                      className={styles.pageBtn}
+                    >
+                      Next
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
+          )}
+        </div>
 
-            {prescriptions.length === 0 ? (
-              <div className={styles.emptyBox}>
-                Search above to add medicines from your clinic inventory. Each
-                medicine links automatically to <strong>VisitRecord</strong> and
-                populates the bill on the right.
-              </div>
-            ) : (
-              <div className={styles.rxList}>
-                {prescriptions.map((rx) => (
-                  <div key={rx.rowId} className={styles.rxCard}>
-                    <div className={styles.rxTop}>
+        {/* Full-Width Itemized Table */}
+        <div className={styles.tableWrap}>
+          <table className={styles.billTable}>
+            <thead>
+              <tr>
+                <th>Item &amp; Prescription Details</th>
+                <th className={styles.colNum}>Qty</th>
+                <th className={styles.colNum}>Rate (₹)</th>
+                <th className={styles.colNum}>Amount (₹)</th>
+                <th aria-label="Remove" />
+              </tr>
+            </thead>
+            <tbody>
+              {/* Doctor Consultation Row */}
+              {selectedAppt?.doctorId && (
+                <tr>
+                  <td>
+                    <label className={styles.consultToggle}>
+                      <input
+                        type="checkbox"
+                        checked={includeConsultation}
+                        onChange={(e) =>
+                          setIncludeConsultation(e.target.checked)
+                        }
+                      />
                       <div>
-                        <p className={styles.rxName}>{rx.medicineName}</p>
-                        <p className={styles.rxMeta}>
-                          {rx.genericName || 'Medicine'} • ₹{rx.unitPrice} /{' '}
-                          {rx.unit}
-                        </p>
+                        <div className={styles.itemName}>
+                          Doctor Consultation — {selectedAppt.doctorId.name}
+                        </div>
+                        <div className={styles.itemSub}>
+                          {selectedAppt.chiefComplaint || 'General consultation'}
+                        </div>
                       </div>
-                      <div className={styles.rxTopRight}>
-                        <span className={`${styles.pill} ${styles.pillTeal}`}>
-                          ₹{(Number(rx.quantity) || 1) * (Number(rx.unitPrice) || 0)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveRx(rx.rowId)}
-                          aria-label={`Remove ${rx.medicineName}`}
-                          className={styles.removeBtn}
-                        >
-                          <Trash2 size={14} aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
+                    </label>
+                  </td>
+                  <td className={styles.colNum}>1</td>
+                  <td className={styles.colNum}>
+                    ₹{selectedAppt.doctorId.consultationFee ?? 0}
+                  </td>
+                  <td className={styles.colNum}>
+                    <strong>
+                      ₹
+                      {includeConsultation
+                        ? selectedAppt.doctorId.consultationFee ?? 0
+                        : 0}
+                    </strong>
+                  </td>
+                  <td />
+                </tr>
+              )}
 
-                    <div className={styles.rxFieldsGrid}>
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Dosage</label>
+              {/* Prescribed Medicine Rows */}
+              {prescriptions.map((rx) => {
+                const qty = Math.max(1, Number(rx.quantity) || 1);
+                const rate = Math.max(0, Number(rx.unitPrice) || 0);
+                return (
+                  <tr key={rx.rowId}>
+                    <td>
+                      <div className={styles.itemName}>{rx.medicineName}</div>
+                      <div className={styles.itemSub}>
+                        {rx.genericName || 'Medicine'} • {rx.unit}
+                      </div>
+
+                      <div className={styles.freqChipRow}>
+                        {FREQ_PRESETS.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() =>
+                              handleUpdateRx(rx.rowId, 'frequency', preset)
+                            }
+                            className={`${styles.freqChip} ${
+                              rx.frequency === preset
+                                ? styles.freqChipActive
+                                : ''
+                            }`}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className={styles.rxInlineControls}>
                         <input
                           type="text"
                           value={rx.dosage}
                           onChange={(e) =>
                             handleUpdateRx(rx.rowId, 'dosage', e.target.value)
                           }
-                          className={styles.input}
+                          placeholder="Dosage"
+                          className={styles.miniInput}
+                          style={{ width: 92 }}
                         />
-                      </div>
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Frequency</label>
-                        <input
-                          type="text"
-                          placeholder="1-0-1"
-                          value={rx.frequency}
-                          onChange={(e) =>
-                            handleUpdateRx(rx.rowId, 'frequency', e.target.value)
-                          }
-                          className={styles.input}
-                        />
-                      </div>
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Route</label>
                         <select
                           value={rx.route}
                           onChange={(e) =>
                             handleUpdateRx(rx.rowId, 'route', e.target.value)
                           }
-                          className={styles.select}
+                          className={styles.miniSelect}
                         >
                           {ROUTES.map((r) => (
                             <option key={r} value={r}>
@@ -780,15 +932,12 @@ function BillingWorkspace() {
                             </option>
                           ))}
                         </select>
-                      </div>
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Timing</label>
                         <select
                           value={rx.timing}
                           onChange={(e) =>
                             handleUpdateRx(rx.rowId, 'timing', e.target.value)
                           }
-                          className={styles.select}
+                          className={styles.miniSelect}
                         >
                           {TIMINGS.map((t) => (
                             <option key={t} value={t}>
@@ -796,135 +945,158 @@ function BillingWorkspace() {
                             </option>
                           ))}
                         </select>
-                      </div>
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Duration</label>
                         <input
                           type="text"
-                          placeholder="5 days"
                           value={rx.duration}
                           onChange={(e) =>
                             handleUpdateRx(rx.rowId, 'duration', e.target.value)
                           }
-                          className={styles.input}
+                          placeholder="Duration"
+                          className={styles.miniInput}
+                          style={{ width: 84 }}
                         />
-                      </div>
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Qty</label>
                         <input
-                          type="number"
-                          min="1"
-                          value={rx.quantity}
+                          type="text"
+                          value={rx.instructions}
                           onChange={(e) =>
-                            handleUpdateRx(rx.rowId, 'quantity', e.target.value)
+                            handleUpdateRx(
+                              rx.rowId,
+                              'instructions',
+                              e.target.value
+                            )
                           }
-                          className={styles.input}
+                          placeholder="Notes"
+                          className={styles.miniInput}
+                          style={{ width: 120 }}
                         />
                       </div>
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel}>Instructions</label>
+                    </td>
+                    <td className={styles.colNum}>
                       <input
-                        type="text"
-                        placeholder="Optional notes (e.g. take with warm water)"
-                        value={rx.instructions}
+                        type="number"
+                        min="1"
+                        value={rx.quantity}
                         onChange={(e) =>
-                          handleUpdateRx(
-                            rx.rowId,
-                            'instructions',
-                            e.target.value
-                          )
+                          handleUpdateRx(rx.rowId, 'quantity', e.target.value)
                         }
-                        className={styles.input}
+                        className={styles.qtyInput}
+                        aria-label={`Quantity for ${rx.medicineName}`}
                       />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+                    </td>
+                    <td className={styles.colNum}>₹{rate}</td>
+                    <td className={styles.colNum}>
+                      <strong>₹{qty * rate}</strong>
+                    </td>
+                    <td className={styles.colNum}>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRx(rx.rowId)}
+                        aria-label={`Remove ${rx.medicineName}`}
+                        className={styles.removeIconBtn}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+
+              {/* Extra Charges */}
+              {extraCharges.map((ec) => (
+                <tr key={ec.id}>
+                  <td>
+                    <div className={styles.itemName}>{ec.description}</div>
+                    <div className={styles.itemSub}>Additional charge</div>
+                  </td>
+                  <td className={styles.colNum}>{ec.quantity}</td>
+                  <td className={styles.colNum}>₹{ec.unitPrice}</td>
+                  <td className={styles.colNum}>
+                    <strong>₹{ec.quantity * ec.unitPrice}</strong>
+                  </td>
+                  <td className={styles.colNum}>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveExtraCharge(ec.id)}
+                      aria-label={`Remove ${ec.description}`}
+                      className={styles.removeIconBtn}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+
+              {!selectedAppt?.doctorId &&
+                prescriptions.length === 0 &&
+                extraCharges.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className={styles.emptyRowCell}>
+                      Select an appointment or search medicines above to add
+                      items to this bill.
+                    </td>
+                  </tr>
+                )}
+            </tbody>
+          </table>
         </div>
 
-        {/* Right Sticky Column: Bill Summary */}
-        <aside className={styles.rightCol}>
-          <section className={styles.card}>
-            <header className={styles.cardHeader}>
-              <div className={styles.cardTitleGroup}>
-                <ReceiptIndianRupee
-                  size={17}
-                  color="#006a6a"
-                  aria-hidden="true"
-                />
-                <h3 className={styles.cardTitle}>Bill Summary (INR ₹)</h3>
-              </div>
-            </header>
+        {/* Add Extra Charge Row */}
+        <div className={styles.extraChargeBar}>
+          <input
+            type="text"
+            placeholder="Add extra charge (e.g. Lab test, X-Ray, Dressing)"
+            value={newChargeDesc}
+            onChange={(e) => setNewChargeDesc(e.target.value)}
+            className={styles.input}
+          />
+          <input
+            type="number"
+            min="0"
+            placeholder="Amount (₹)"
+            value={newChargePrice}
+            onChange={(e) => setNewChargePrice(e.target.value)}
+            className={styles.input}
+          />
+          <button
+            type="button"
+            onClick={handleAddExtraCharge}
+            className={styles.addChargeBtn}
+          >
+            <Plus size={15} aria-hidden="true" />
+            <span>Add Charge</span>
+          </button>
+        </div>
+      </section>
 
-            <label className={styles.toggleRow}>
-              <input
-                type="checkbox"
-                checked={includeConsultation}
-                onChange={(e) => setIncludeConsultation(e.target.checked)}
-              />
-              <span>
-                Include Doctor Consultation Fee
-                {selectedAppt?.doctorId
-                  ? ` (₹${selectedAppt.doctorId.consultationFee ?? 0})`
-                  : ''}
-              </span>
-            </label>
-
-            <div className={styles.billItemList}>
-              {billItems.length === 0 ? (
-                <div className={styles.emptyBox}>No billable items yet.</div>
-              ) : (
-                billItems.map((item, idx) => (
-                  <div key={`${item.description}-${idx}`} className={styles.billItem}>
-                    <div className={styles.billItemDesc}>
-                      <div className={styles.billItemName}>
-                        {item.description}
-                      </div>
-                      <div className={styles.billItemMeta}>
-                        {item.quantity} × ₹{item.unitPrice}
-                      </div>
-                    </div>
-                    <span className={styles.billItemAmt}>
-                      ₹{item.quantity * item.unitPrice}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className={styles.extraChargeRow}>
-              <input
-                type="text"
-                placeholder="Extra charge (lab / procedure)"
-                value={newChargeDesc}
-                onChange={(e) => setNewChargeDesc(e.target.value)}
-                className={styles.input}
-              />
-              <input
-                type="number"
-                min="0"
-                placeholder="₹"
-                value={newChargePrice}
-                onChange={(e) => setNewChargePrice(e.target.value)}
-                className={styles.input}
-              />
-              <button
-                type="button"
-                onClick={handleAddExtraCharge}
-                className={styles.addMiniBtn}
+      {/* Invoice Footer: Payment & Ledger Totals (no side box) */}
+      <footer className={styles.invoiceFooter}>
+        <div className={styles.footerSplit}>
+          <div className={styles.paymentControls}>
+            <div className={styles.fieldGroup}>
+              <span className={styles.fieldLabel}>Payment Method</span>
+              <div
+                role="radiogroup"
+                aria-label="Payment method"
+                className={styles.paymentSegment}
               >
-                <Plus size={14} aria-hidden="true" />
-                <span>Add</span>
-              </button>
+                {PAYMENT_METHODS.map((method) => (
+                  <button
+                    key={method}
+                    type="button"
+                    role="radio"
+                    aria-checked={paymentMethod === method}
+                    onClick={() => setPaymentMethod(method)}
+                    className={`${styles.paySegBtn} ${
+                      paymentMethod === method ? styles.paySegBtnActive : ''
+                    }`}
+                  >
+                    {method}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <hr className={styles.divider} />
-
-            <div className={styles.paymentInputs}>
+            <div className={styles.payInputsRow}>
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel}>Discount (₹)</label>
                 <input
@@ -936,7 +1108,16 @@ function BillingWorkspace() {
                 />
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Amount Paid (₹)</label>
+                <div className={styles.labelWithAction}>
+                  <label className={styles.fieldLabel}>Amount Paid (₹)</label>
+                  <button
+                    type="button"
+                    onClick={() => setAmountPaid(String(totals.grandTotal))}
+                    className={styles.inlineActionBtn}
+                  >
+                    Fill Full
+                  </button>
+                </div>
                 <input
                   type="number"
                   min="0"
@@ -946,55 +1127,56 @@ function BillingWorkspace() {
                 />
               </div>
             </div>
+          </div>
 
-            <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Payment Method</label>
-              <select
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-                className={styles.select}
-              >
-                <option value="UPI">UPI</option>
-                <option value="Cash">Cash</option>
-                <option value="Card">Card</option>
-                <option value="None">None</option>
-              </select>
+          <div className={styles.totalsLedger}>
+            <div className={styles.totalLine}>
+              <span>Subtotal</span>
+              <span>₹{totals.subTotal}</span>
             </div>
-
-            <hr className={styles.divider} />
-
-            <div className={styles.totalsBlock}>
-              <div className={styles.billRow}>
-                <span>Subtotal</span>
-                <span>₹{totals.subTotal}</span>
-              </div>
-              <div className={styles.billRow}>
-                <span>Discount</span>
-                <span>− ₹{totals.disc}</span>
-              </div>
-              <div className={styles.grandTotalRow}>
-                <span>Grand Total</span>
-                <span>₹{totals.grandTotal}</span>
-              </div>
-              <div className={`${styles.dueRow} ${totals.due === 0 ? styles.paidRow : ''}`}>
-                <span>{totals.due === 0 ? 'Balance Cleared' : 'Due Amount'}</span>
-                <span>₹{totals.due}</span>
-              </div>
+            <div className={styles.totalLine}>
+              <span>Discount</span>
+              <span>− ₹{totals.disc}</span>
             </div>
-
-            <button
-              type="button"
-              disabled={saving || !selectedApptId}
-              onClick={handleSaveAll}
-              className={styles.primaryBtn}
+            <div className={styles.grandTotalLine}>
+              <span>Grand Total</span>
+              <span>₹{totals.grandTotal}</span>
+            </div>
+            <div
+              className={`${styles.dueRow} ${
+                totals.due === 0 ? styles.dueCleared : styles.duePending
+              }`}
             >
-              <Save size={16} aria-hidden="true" />
-              <span>{saving ? 'Saving...' : 'Save Prescription & Bill'}</span>
-            </button>
-          </section>
-        </aside>
-      </div>
-    </div>
+              <span>
+                {totals.due === 0 ? 'Balance Cleared' : 'Due Amount'}
+              </span>
+              <span>₹{totals.due}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.actionBar}>
+          {selectedApptId && (
+            <Link
+              href={`/print/${selectedApptId}`}
+              className={styles.secondaryBtn}
+            >
+              <Printer size={15} aria-hidden="true" />
+              <span>Open Printable Receipt</span>
+            </Link>
+          )}
+          <button
+            type="button"
+            disabled={saving || !selectedApptId}
+            onClick={handleSaveAll}
+            className={styles.primaryBtn}
+          >
+            <Save size={16} aria-hidden="true" />
+            <span>{saving ? 'Saving...' : 'Save Prescription & Bill'}</span>
+          </button>
+        </div>
+      </footer>
+    </article>
   );
 }
 
@@ -1002,7 +1184,7 @@ export default function BillingPage() {
   return (
     <Suspense
       fallback={
-        <div className={styles.emptyBox}>Loading billing workspace...</div>
+        <div className={styles.emptyRowCell}>Loading billing sheet...</div>
       }
     >
       <BillingWorkspace />
