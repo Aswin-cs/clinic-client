@@ -1,13 +1,15 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   Activity,
   AlertCircle,
   ArrowUpRight,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Pill,
   Plus,
   Printer,
@@ -31,6 +33,7 @@ const TIMINGS = ['Before Food', 'After Food', 'With Food', 'Bedtime', 'Anytime']
 const FREQ_PRESETS = ['1-0-1', '1-1-1', '1-0-0', '0-0-1', 'SOS'];
 const PAYMENT_METHODS = ['UPI', 'Cash', 'Card', 'None'];
 const MED_PAGE_LIMIT = 5;
+const APPT_PAGE_LIMIT = 5;
 
 function inferRouteFromForm(form = '') {
   if (form === 'Inhaler') return 'Inhalation';
@@ -46,7 +49,19 @@ function BillingWorkspace() {
 
   const [appointments, setAppointments] = useState([]);
   const [selectedApptId, setSelectedApptId] = useState(initialApptParam);
+  const [selectedApptCache, setSelectedApptCache] = useState(null);
   const [loadingAppts, setLoadingAppts] = useState(true);
+  const [apptPickerOpen, setApptPickerOpen] = useState(false);
+  const [apptSearch, setApptSearch] = useState('');
+  const [apptPage, setApptPage] = useState(1);
+  const [apptPagination, setApptPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: APPT_PAGE_LIMIT,
+    totalPages: 1,
+  });
+  const debouncedApptSearch = useDebounce(apptSearch, 300);
+  const apptPickerRef = useRef(null);
 
   // VisitRecord state
   const [vitals, setVitals] = useState({
@@ -90,22 +105,61 @@ function BillingWorkspace() {
   const [errorMessage, setErrorMessage] = useState('');
   const [existingInvoice, setExistingInvoice] = useState('');
 
-  const selectedAppt = useMemo(
-    () => appointments.find((a) => a._id === selectedApptId) || null,
-    [appointments, selectedApptId]
-  );
+  const selectedAppt = useMemo(() => {
+    if (selectedApptCache && selectedApptCache._id === selectedApptId) {
+      return selectedApptCache;
+    }
+    return appointments.find((a) => a._id === selectedApptId) || null;
+  }, [appointments, selectedApptId, selectedApptCache]);
 
-  // Load recent appointments once
+  useEffect(() => {
+    if (!apptPickerOpen) return undefined;
+    const onMouseDown = (e) => {
+      if (apptPickerRef.current && !apptPickerRef.current.contains(e.target)) {
+        setApptPickerOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setApptPickerOpen(false);
+    };
+    window.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [apptPickerOpen]);
+
+  // Load paginated & debounced-searched appointments from MongoDB
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      setLoadingAppts(true);
       try {
-        const res = await getAppointments();
+        const res = await getAppointments({
+          search: debouncedApptSearch,
+          page: apptPage,
+          limit: APPT_PAGE_LIMIT,
+        });
         if (cancelled) return;
         const list = Array.isArray(res?.appointments) ? res.appointments : [];
         setAppointments(list);
-        if (!initialApptParam && list.length > 0) {
-          setSelectedApptId(list[0]._id);
+        setApptPagination(
+          res?.pagination || {
+            total: list.length,
+            page: apptPage,
+            limit: APPT_PAGE_LIMIT,
+            totalPages: 1,
+          }
+        );
+        if (!debouncedApptSearch && apptPage === 1 && list.length > 0) {
+          if (!initialApptParam && !selectedApptId) {
+            setSelectedApptId(list[0]._id);
+            setSelectedApptCache(list[0]);
+          } else if (selectedApptId) {
+            const match = list.find((a) => a._id === selectedApptId);
+            if (match) setSelectedApptCache(match);
+          }
         }
       } catch (err) {
         if (!cancelled) {
@@ -119,7 +173,7 @@ function BillingWorkspace() {
     return () => {
       cancelled = true;
     };
-  }, [initialApptParam]);
+  }, [debouncedApptSearch, apptPage, initialApptParam, selectedApptId]);
 
   // Load existing VisitRecord + Bill when selected appointment changes
   useEffect(() => {
@@ -469,26 +523,196 @@ function BillingWorkspace() {
           {existingInvoice && (
             <span className={styles.invoiceBadge}>{existingInvoice}</span>
           )}
-          <select
-            value={selectedApptId}
-            onChange={(e) => setSelectedApptId(e.target.value)}
-            disabled={loadingAppts}
-            className={styles.apptSelect}
-            aria-label="Select appointment"
-          >
-            <option value="">
-              {loadingAppts
-                ? 'Loading appointments...'
-                : 'Select an appointment...'}
-            </option>
-            {appointments.map((appt) => (
-              <option key={appt._id} value={appt._id}>
-                #{appt.tokenNumber ?? '—'} •{' '}
-                {appt.patientId?.fullName || 'Patient'} •{' '}
-                {appt.doctorId?.name || 'Doctor'} [{appt.status}]
-              </option>
-            ))}
-          </select>
+          <div className={styles.apptPickerWrap} ref={apptPickerRef}>
+            <button
+              type="button"
+              disabled={loadingAppts}
+              onClick={() => setApptPickerOpen((prev) => !prev)}
+              aria-haspopup="listbox"
+              aria-expanded={apptPickerOpen}
+              className={`${styles.apptTrigger} ${
+                apptPickerOpen ? styles.apptTriggerOpen : ''
+              }`}
+            >
+              {selectedAppt ? (
+                <span className={styles.apptTriggerMain}>
+                  <span className={styles.tokenChip}>
+                    #{selectedAppt.tokenNumber ?? '—'}
+                  </span>
+                  <span className={styles.apptTriggerText}>
+                    <span className={styles.apptTriggerName}>
+                      {selectedAppt.patientId?.fullName || 'Patient'}
+                    </span>
+                    <span className={styles.apptTriggerMeta}>
+                      {selectedAppt.doctorId?.name || 'Doctor'}
+                    </span>
+                  </span>
+                  <span
+                    className={`${styles.pill} ${
+                      selectedAppt.status === 'Completed'
+                        ? styles.pillGreen
+                        : selectedAppt.status === 'In-Consultation'
+                        ? styles.pillBlue
+                        : styles.pillAmber
+                    }`}
+                  >
+                    {selectedAppt.status}
+                  </span>
+                </span>
+              ) : (
+                <span className={styles.apptTriggerPlaceholder}>
+                  {loadingAppts
+                    ? 'Loading appointments...'
+                    : 'Select a patient appointment...'}
+                </span>
+              )}
+              <ChevronDown
+                size={16}
+                className={`${styles.apptChevron} ${
+                  apptPickerOpen ? styles.apptChevronOpen : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {apptPickerOpen && (
+              <div
+                className={styles.apptMenu}
+                role="listbox"
+                aria-label="Select patient appointment"
+              >
+                <div className={styles.apptMenuSearch}>
+                  <Search size={14} color="#556a68" aria-hidden="true" />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={apptSearch}
+                    onChange={(e) => {
+                      setApptSearch(e.target.value);
+                      setApptPage(1);
+                    }}
+                    placeholder="Search name, phone, token #, UHID, doctor..."
+                    className={styles.apptSearchInput}
+                  />
+                </div>
+
+                <div className={styles.apptMenuList}>
+                  {loadingAppts ? (
+                    <div className={styles.dropdownEmpty}>
+                      Loading patients...
+                    </div>
+                  ) : appointments.length === 0 ? (
+                    <div className={styles.dropdownEmpty}>
+                      No matching appointments found.
+                    </div>
+                  ) : (
+                    appointments.map((appt) => {
+                      const active = appt._id === selectedApptId;
+                      const apptDate = appt.appointmentDate
+                        ? new Date(appt.appointmentDate)
+                            .toISOString()
+                            .slice(0, 10)
+                        : '';
+                      const statusCls =
+                        appt.status === 'Completed'
+                          ? styles.pillGreen
+                          : appt.status === 'In-Consultation'
+                          ? styles.pillBlue
+                          : styles.pillAmber;
+
+                      return (
+                        <button
+                          key={appt._id}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            setSelectedApptId(appt._id);
+                            setSelectedApptCache(appt);
+                            setApptPickerOpen(false);
+                          }}
+                          className={`${styles.apptOption} ${
+                            active ? styles.apptOptionActive : ''
+                          }`}
+                        >
+                          <div className={styles.apptOptionLeft}>
+                            <span
+                              className={`${styles.tokenChip} ${
+                                active ? styles.tokenChipActive : ''
+                              }`}
+                            >
+                              #{appt.tokenNumber ?? '—'}
+                            </span>
+                            <div className={styles.apptOptionInfo}>
+                              <div className={styles.apptOptionName}>
+                                {appt.patientId?.fullName || 'Patient'}
+                              </div>
+                              <div className={styles.apptOptionMeta}>
+                                {appt.doctorId?.name || 'Doctor'}
+                                {apptDate ? ` • ${apptDate}` : ''}
+                                {appt.patientId?.phone
+                                  ? ` • ${appt.patientId.phone}`
+                                  : ''}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className={styles.apptOptionRight}>
+                            <span className={`${styles.pill} ${statusCls}`}>
+                              {appt.status}
+                            </span>
+                            {active && (
+                              <Check
+                                size={15}
+                                color="#006a6a"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+
+                {apptPagination.total > 0 && (
+                  <div className={styles.paginationFooter}>
+                    <span className={styles.paginationInfo}>
+                      Page {apptPagination.page} of {apptPagination.totalPages}{' '}
+                      • {apptPagination.total} total
+                    </span>
+                    <div className={styles.paginationActions}>
+                      <button
+                        type="button"
+                        disabled={loadingAppts || apptPagination.page <= 1}
+                        onClick={() =>
+                          setApptPage((prev) => Math.max(1, prev - 1))
+                        }
+                        className={styles.pageBtn}
+                      >
+                        Prev
+                      </button>
+                      <button
+                        type="button"
+                        disabled={
+                          loadingAppts ||
+                          apptPagination.page >= apptPagination.totalPages
+                        }
+                        onClick={() =>
+                          setApptPage((prev) =>
+                            Math.min(apptPagination.totalPages, prev + 1)
+                          )
+                        }
+                        className={styles.pageBtn}
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </header>
 

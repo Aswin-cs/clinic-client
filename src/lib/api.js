@@ -102,12 +102,23 @@ export function createPatient(payload) {
   });
 }
 
-export function getAppointments({ date, doctorId, patientId, status } = {}) {
+export function getAppointments({
+  date,
+  doctorId,
+  patientId,
+  status,
+  search,
+  page,
+  limit,
+} = {}) {
   const params = new URLSearchParams();
   if (date) params.set('date', date);
   if (doctorId) params.set('doctorId', doctorId);
   if (patientId) params.set('patientId', patientId);
   if (status) params.set('status', status);
+  if (search && search.trim()) params.set('search', search.trim());
+  if (page && page > 1) params.set('page', String(page));
+  if (limit) params.set('limit', String(limit));
   const qs = params.toString();
   return apiFetch(`/clinic/appointments${qs ? `?${qs}` : ''}`);
 }

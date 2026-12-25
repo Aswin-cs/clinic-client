@@ -220,22 +220,58 @@ function StructuredQueryResults({ queryResults }) {
           }
 
           if (model === 'VisitRecord') {
-            const rxCount = Array.isArray(rec.prescriptions)
-              ? rec.prescriptions.length
-              : 0;
+            const rxNames = Array.isArray(rec.prescriptions)
+              ? rec.prescriptions.map((r) => r.medicineName).filter(Boolean)
+              : [];
             return (
               <div key={key} className={styles.recordRow}>
                 <div className={styles.recordMain}>
                   <div className={styles.recordPrimary}>
                     <span>{rec.doctorId?.name || 'Doctor Visit'}</span>
-                    {rxCount > 0 && (
+                    {rec.encounterType && (
+                      <span className={`${styles.statusPill} ${styles.pillPaid}`}>
+                        {rec.encounterType}
+                      </span>
+                    )}
+                    {rxNames.length > 0 && (
                       <span className={`${styles.statusPill} ${styles.pillInfo}`}>
-                        {rxCount} Rx
+                        {rxNames.length} Rx
                       </span>
                     )}
                   </div>
                   <div className={styles.recordMeta}>
                     {rec.diagnosis || rec.clinicalNotes || 'Clinical record'}
+                    {rxNames.length > 0 ? ` • Rx: ${rxNames.join(', ')}` : ''}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (model === 'Medicine') {
+            const lowStock =
+              Number(rec.stockQuantity) <=
+              Number(rec.minimumStockThreshold ?? 10);
+            return (
+              <div key={key} className={styles.recordRow}>
+                <div className={styles.recordMain}>
+                  <div className={styles.recordPrimary}>
+                    <span>
+                      {rec.name} ({rec.strength})
+                    </span>
+                    <span
+                      className={`${styles.statusPill} ${
+                        lowStock ? styles.pillPartial : styles.pillPaid
+                      }`}
+                    >
+                      Stock: {rec.stockQuantity ?? 0}
+                    </span>
+                    <span className={styles.recordUhid}>
+                      ₹{rec.unitPrice ?? 0}
+                    </span>
+                  </div>
+                  <div className={styles.recordMeta}>
+                    {rec.genericName} • {rec.category} • {rec.dosageForm}
                   </div>
                 </div>
               </div>

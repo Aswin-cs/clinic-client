@@ -67,27 +67,213 @@
   padding: 6px 10px;
 }
 
-.apptSelect {
+/* Custom Searchable Patient / Appointment Picker */
+.apptPickerWrap {
+  position: relative;
   flex: 1;
-  min-width: 240px;
-  max-width: 420px;
-  height: 40px;
-  border-radius: 10px;
+  min-width: 260px;
+  max-width: 440px;
+}
+
+.apptTrigger {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
   border: 1px solid #c1d2cf;
   background-color: #f7fbfa;
-  padding: 0 12px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  color: #102020;
-  outline: none;
+  cursor: pointer;
   transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 }
 
-.apptSelect:focus {
-  border-color: var(--primary);
+.apptTrigger:hover:not(:disabled) {
   background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(0, 106, 106, 0.13);
+  border-color: #9cb5b2;
+}
+
+.apptTriggerOpen {
+  background-color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 106, 106, 0.14);
+}
+
+.apptTrigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.apptTriggerMain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tokenChip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #004747;
+  background-color: #d9f2f0;
+  border-radius: 8px;
+  padding: 4px 7px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tokenChipActive {
+  background-color: #006a6a;
+  color: #ffffff;
+}
+
+.apptTriggerText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.apptTriggerName {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #102020;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apptTriggerMeta {
+  font-size: 11px;
+  color: #556a68;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apptTriggerPlaceholder {
+  font-size: 13px;
+  color: #657b78;
+}
+
+.apptChevron {
+  color: #556a68;
+  flex-shrink: 0;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), color 140ms ease;
+}
+
+.apptChevronOpen {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+
+.apptMenu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 45;
+  width: min(440px, 92vw);
+  border-radius: 16px;
+  background-color: #ffffff;
+  border: 1px solid #c9dad7;
+  box-shadow: 0 18px 38px rgba(0, 32, 32, 0.14);
+  overflow: hidden;
+}
+
+.apptMenuSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: #f4f9f8;
+  border-bottom: 1px solid #e1ebe9;
+}
+
+.apptSearchInput {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: #102020;
+}
+
+.apptMenuList {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.apptOption {
+  width: 100%;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.apptOption:hover {
+  background-color: #eef7f6;
+}
+
+.apptOptionActive {
+  background-color: #e0f4f3;
+}
+
+.apptOptionLeft {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.apptOptionInfo {
+  min-width: 0;
+}
+
+.apptOptionName {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #102020;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apptOptionMeta {
+  font-size: 11px;
+  color: #556a68;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.apptOptionRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 /* Status Pills */
