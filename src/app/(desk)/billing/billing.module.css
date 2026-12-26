@@ -944,24 +944,38 @@
   gap: 12px;
 }
 
-.labelWithAction {
+.amountPaidRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
 }
 
-.inlineActionBtn {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-size: 11px;
+.payFullBtn {
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid #b6dbd7;
+  background-color: #e2f4f2;
+  color: #004e4e;
+  padding: 0 12px;
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--primary);
+  white-space: nowrap;
   cursor: pointer;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.inlineActionBtn:hover {
-  text-decoration: underline;
+.payFullBtn:hover:not(:disabled) {
+  background-color: #006a6a;
+  border-color: #006a6a;
+  color: #ffffff;
+}
+
+.payFullBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Right-aligned Ledger Totals */
@@ -1080,6 +1094,177 @@
   color: #5b706e;
   padding: 20px !important;
   font-size: 13px;
+}
+
+/* Staff-Friendly Workflow Steps */
+.stepBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.stepPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  background-color: #eef6f5;
+  border: 1px solid #d5e4e2;
+  padding: 4px 11px 4px 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f3938;
+}
+
+.stepNum {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background-color: #006a6a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepArrow {
+  color: #88a09d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Optional Collapsible Vitals Accordion */
+.sectionCompact {
+  padding: 0 28px;
+  border-bottom: 1px solid #e6efed;
+}
+
+.vitalsAccordion {
+  width: 100%;
+}
+
+.vitalsSummary {
+  list-style: none;
+  padding: 15px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.vitalsSummary::-webkit-details-marker {
+  display: none;
+}
+
+.optionalTag {
+  font-size: 11px;
+  font-weight: 600;
+  color: #5b716f;
+  background-color: #edf4f3;
+  border-radius: 9999px;
+  padding: 2px 8px;
+}
+
+.vitalsSummaryRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.accordionChevron {
+  transition: transform 180ms ease;
+}
+
+.vitalsAccordion[open] .accordionChevron {
+  transform: rotate(180deg);
+}
+
+.vitalsAccordionBody {
+  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Per-Medicine Collapsible Rx Details */
+.rxDetailsToggle {
+  margin-top: 6px;
+}
+
+.rxDetailsSummary {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.rxDetailsSummary:hover {
+  text-decoration: underline;
+}
+
+.rxDetailsPanel {
+  margin-top: 6px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background-color: #f6faf9;
+  border: 1px solid #dde8e6;
+}
+
+/* Clean Quantity Stepper (- qty +) */
+.qtyStepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #c6d6d3;
+  border-radius: 9px;
+  background-color: #f8fbfa;
+  overflow: hidden;
+}
+
+.qtyStepBtn {
+  width: 28px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: #103232;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 120ms ease;
+}
+
+.qtyStepBtn:hover {
+  background-color: #d9f2f0;
+  color: #004e4e;
+}
+
+.qtyStepInput {
+  width: 40px;
+  height: 32px;
+  border: 0;
+  border-left: 1px solid #d7e4e2;
+  border-right: 1px solid #d7e4e2;
+  background-color: #ffffff;
+  text-align: center;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #102020;
+  font-variant-numeric: tabular-nums;
+  outline: none;
 }
 
 @media (min-width: 640px) {

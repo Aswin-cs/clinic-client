@@ -730,9 +730,26 @@ function BillingWorkspace() {
         </div>
       )}
 
-      {/* Billed To & Provider Info */}
+      {/* Patient & Provider Info */}
       {patient && (
         <section className={styles.section}>
+          <div className={styles.stepBar} aria-label="Billing workflow steps">
+            <span className={styles.stepPill}>
+              <span className={styles.stepNum}>1</span>
+              <span>Patient</span>
+            </span>
+            <span className={styles.stepArrow} aria-hidden="true">→</span>
+            <span className={styles.stepPill}>
+              <span className={styles.stepNum}>2</span>
+              <span>Medicines &amp; Charges</span>
+            </span>
+            <span className={styles.stepArrow} aria-hidden="true">→</span>
+            <span className={styles.stepPill}>
+              <span className={styles.stepNum}>3</span>
+              <span>Payment &amp; Save</span>
+            </span>
+          </div>
+
           <div className={styles.metaGrid}>
             <div className={styles.metaCard}>
               <span className={styles.metaLabel}>Billed To (Patient)</span>
@@ -790,136 +807,159 @@ function BillingWorkspace() {
         </section>
       )}
 
-      {/* Triage Vitals & Diagnosis */}
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleGroup}>
-            <Activity size={16} color="#006a6a" aria-hidden="true" />
-            <h3 className={styles.sectionTitle}>Vitals &amp; Diagnosis</h3>
-          </div>
-          {bmiPreview && (
-            <span className={`${styles.pill} ${styles.pillTeal}`}>
-              BMI {bmiPreview}
-            </span>
-          )}
-        </div>
+      {/* Optional Collapsible Vitals & Diagnosis */}
+      <section className={styles.sectionCompact}>
+        <details className={styles.vitalsAccordion}>
+          <summary className={styles.vitalsSummary}>
+            <div className={styles.sectionTitleGroup}>
+              <Activity size={16} color="#006a6a" aria-hidden="true" />
+              <h3 className={styles.sectionTitle}>Vitals &amp; Diagnosis</h3>
+              <span className={styles.optionalTag}>Optional</span>
+            </div>
+            <div className={styles.vitalsSummaryRight}>
+              {vitals.bloodPressure && (
+                <span className={`${styles.pill} ${styles.pillTeal}`}>
+                  BP {vitals.bloodPressure}
+                </span>
+              )}
+              {bmiPreview && (
+                <span className={`${styles.pill} ${styles.pillTeal}`}>
+                  BMI {bmiPreview}
+                </span>
+              )}
+              {diagnosis && (
+                <span className={`${styles.pill} ${styles.pillBlue}`}>
+                  {diagnosis}
+                </span>
+              )}
+              <ChevronDown
+                size={16}
+                color="#526765"
+                className={styles.accordionChevron}
+                aria-hidden="true"
+              />
+            </div>
+          </summary>
 
-        <div className={styles.vitalsGrid}>
-          <div className={styles.vitalCell}>
-            <span className={styles.vitalLabel}>BP</span>
-            <div className={styles.vitalInputRow}>
-              <input
-                type="text"
-                placeholder="120/80"
-                value={vitals.bloodPressure}
-                onChange={(e) =>
-                  setVitals((p) => ({ ...p, bloodPressure: e.target.value }))
-                }
-                className={styles.vitalInput}
-              />
+          <div className={styles.vitalsAccordionBody}>
+            <div className={styles.vitalsGrid}>
+              <div className={styles.vitalCell}>
+                <span className={styles.vitalLabel}>BP</span>
+                <div className={styles.vitalInputRow}>
+                  <input
+                    type="text"
+                    placeholder="120/80"
+                    value={vitals.bloodPressure}
+                    onChange={(e) =>
+                      setVitals((p) => ({ ...p, bloodPressure: e.target.value }))
+                    }
+                    className={styles.vitalInput}
+                  />
+                </div>
+              </div>
+              <div className={styles.vitalCell}>
+                <span className={styles.vitalLabel}>Temp</span>
+                <div className={styles.vitalInputRow}>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="98.6"
+                    value={vitals.temperatureF}
+                    onChange={(e) =>
+                      setVitals((p) => ({ ...p, temperatureF: e.target.value }))
+                    }
+                    className={styles.vitalInput}
+                  />
+                  <span className={styles.vitalUnit}>°F</span>
+                </div>
+              </div>
+              <div className={styles.vitalCell}>
+                <span className={styles.vitalLabel}>Pulse</span>
+                <div className={styles.vitalInputRow}>
+                  <input
+                    type="number"
+                    placeholder="72"
+                    value={vitals.pulseBpm}
+                    onChange={(e) =>
+                      setVitals((p) => ({ ...p, pulseBpm: e.target.value }))
+                    }
+                    className={styles.vitalInput}
+                  />
+                  <span className={styles.vitalUnit}>bpm</span>
+                </div>
+              </div>
+              <div className={styles.vitalCell}>
+                <span className={styles.vitalLabel}>SpO₂</span>
+                <div className={styles.vitalInputRow}>
+                  <input
+                    type="number"
+                    placeholder="98"
+                    value={vitals.spo2Percent}
+                    onChange={(e) =>
+                      setVitals((p) => ({ ...p, spo2Percent: e.target.value }))
+                    }
+                    className={styles.vitalInput}
+                  />
+                  <span className={styles.vitalUnit}>%</span>
+                </div>
+              </div>
+              <div className={styles.vitalCell}>
+                <span className={styles.vitalLabel}>Weight</span>
+                <div className={styles.vitalInputRow}>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="65"
+                    value={vitals.weightKg}
+                    onChange={(e) =>
+                      setVitals((p) => ({ ...p, weightKg: e.target.value }))
+                    }
+                    className={styles.vitalInput}
+                  />
+                  <span className={styles.vitalUnit}>kg</span>
+                </div>
+              </div>
+              <div className={styles.vitalCell}>
+                <span className={styles.vitalLabel}>Height</span>
+                <div className={styles.vitalInputRow}>
+                  <input
+                    type="number"
+                    placeholder="170"
+                    value={vitals.heightCm}
+                    onChange={(e) =>
+                      setVitals((p) => ({ ...p, heightCm: e.target.value }))
+                    }
+                    className={styles.vitalInput}
+                  />
+                  <span className={styles.vitalUnit}>cm</span>
+                </div>
+              </div>
             </div>
-          </div>
-          <div className={styles.vitalCell}>
-            <span className={styles.vitalLabel}>Temp</span>
-            <div className={styles.vitalInputRow}>
-              <input
-                type="number"
-                step="0.1"
-                placeholder="98.6"
-                value={vitals.temperatureF}
-                onChange={(e) =>
-                  setVitals((p) => ({ ...p, temperatureF: e.target.value }))
-                }
-                className={styles.vitalInput}
-              />
-              <span className={styles.vitalUnit}>°F</span>
-            </div>
-          </div>
-          <div className={styles.vitalCell}>
-            <span className={styles.vitalLabel}>Pulse</span>
-            <div className={styles.vitalInputRow}>
-              <input
-                type="number"
-                placeholder="72"
-                value={vitals.pulseBpm}
-                onChange={(e) =>
-                  setVitals((p) => ({ ...p, pulseBpm: e.target.value }))
-                }
-                className={styles.vitalInput}
-              />
-              <span className={styles.vitalUnit}>bpm</span>
-            </div>
-          </div>
-          <div className={styles.vitalCell}>
-            <span className={styles.vitalLabel}>SpO₂</span>
-            <div className={styles.vitalInputRow}>
-              <input
-                type="number"
-                placeholder="98"
-                value={vitals.spo2Percent}
-                onChange={(e) =>
-                  setVitals((p) => ({ ...p, spo2Percent: e.target.value }))
-                }
-                className={styles.vitalInput}
-              />
-              <span className={styles.vitalUnit}>%</span>
-            </div>
-          </div>
-          <div className={styles.vitalCell}>
-            <span className={styles.vitalLabel}>Weight</span>
-            <div className={styles.vitalInputRow}>
-              <input
-                type="number"
-                step="0.1"
-                placeholder="65"
-                value={vitals.weightKg}
-                onChange={(e) =>
-                  setVitals((p) => ({ ...p, weightKg: e.target.value }))
-                }
-                className={styles.vitalInput}
-              />
-              <span className={styles.vitalUnit}>kg</span>
-            </div>
-          </div>
-          <div className={styles.vitalCell}>
-            <span className={styles.vitalLabel}>Height</span>
-            <div className={styles.vitalInputRow}>
-              <input
-                type="number"
-                placeholder="170"
-                value={vitals.heightCm}
-                onChange={(e) =>
-                  setVitals((p) => ({ ...p, heightCm: e.target.value }))
-                }
-                className={styles.vitalInput}
-              />
-              <span className={styles.vitalUnit}>cm</span>
-            </div>
-          </div>
-        </div>
 
-        <div className={styles.diagnosisGrid}>
-          <div className={styles.fieldGroup}>
-            <label className={styles.fieldLabel}>Primary Diagnosis</label>
-            <input
-              type="text"
-              placeholder="e.g. Acute viral fever"
-              value={diagnosis}
-              onChange={(e) => setDiagnosis(e.target.value)}
-              className={styles.input}
-            />
+            <div className={styles.diagnosisGrid}>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel}>Primary Diagnosis</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Acute viral fever"
+                  value={diagnosis}
+                  onChange={(e) => setDiagnosis(e.target.value)}
+                  className={styles.input}
+                />
+              </div>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel}>Clinical Notes</label>
+                <input
+                  type="text"
+                  placeholder="Exam findings or advice..."
+                  value={clinicalNotes}
+                  onChange={(e) => setClinicalNotes(e.target.value)}
+                  className={styles.input}
+                />
+              </div>
+            </div>
           </div>
-          <div className={styles.fieldGroup}>
-            <label className={styles.fieldLabel}>Clinical Notes</label>
-            <input
-              type="text"
-              placeholder="Exam findings or advice..."
-              value={clinicalNotes}
-              onChange={(e) => setClinicalNotes(e.target.value)}
-              className={styles.input}
-            />
-          </div>
-        </div>
+        </details>
       </section>
 
       {/* Itemized Medicines & Billing Table */}
@@ -1110,102 +1150,152 @@ function BillingWorkspace() {
                     <td>
                       <div className={styles.itemName}>{rx.medicineName}</div>
                       <div className={styles.itemSub}>
-                        {rx.genericName || 'Medicine'} • {rx.unit}
+                        {rx.genericName || 'Medicine'} • {rx.dosage || '—'} •{' '}
+                        {rx.frequency || '1-0-1'} • {rx.timing} • {rx.duration}
                       </div>
 
-                      <div className={styles.freqChipRow}>
-                        {FREQ_PRESETS.map((preset) => (
-                          <button
-                            key={preset}
-                            type="button"
-                            onClick={() =>
-                              handleUpdateRx(rx.rowId, 'frequency', preset)
-                            }
-                            className={`${styles.freqChip} ${
-                              rx.frequency === preset
-                                ? styles.freqChipActive
-                                : ''
-                            }`}
-                          >
-                            {preset}
-                          </button>
-                        ))}
-                      </div>
+                      <details className={styles.rxDetailsToggle}>
+                        <summary className={styles.rxDetailsSummary}>
+                          Edit Rx schedule &amp; instructions
+                        </summary>
+                        <div className={styles.rxDetailsPanel}>
+                          <div className={styles.freqChipRow}>
+                            {FREQ_PRESETS.map((preset) => (
+                              <button
+                                key={preset}
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateRx(rx.rowId, 'frequency', preset)
+                                }
+                                className={`${styles.freqChip} ${
+                                  rx.frequency === preset
+                                    ? styles.freqChipActive
+                                    : ''
+                                }`}
+                              >
+                                {preset}
+                              </button>
+                            ))}
+                          </div>
 
-                      <div className={styles.rxInlineControls}>
-                        <input
-                          type="text"
-                          value={rx.dosage}
-                          onChange={(e) =>
-                            handleUpdateRx(rx.rowId, 'dosage', e.target.value)
-                          }
-                          placeholder="Dosage"
-                          className={styles.miniInput}
-                          style={{ width: 92 }}
-                        />
-                        <select
-                          value={rx.route}
-                          onChange={(e) =>
-                            handleUpdateRx(rx.rowId, 'route', e.target.value)
-                          }
-                          className={styles.miniSelect}
-                        >
-                          {ROUTES.map((r) => (
-                            <option key={r} value={r}>
-                              {r}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          value={rx.timing}
-                          onChange={(e) =>
-                            handleUpdateRx(rx.rowId, 'timing', e.target.value)
-                          }
-                          className={styles.miniSelect}
-                        >
-                          {TIMINGS.map((t) => (
-                            <option key={t} value={t}>
-                              {t}
-                            </option>
-                          ))}
-                        </select>
-                        <input
-                          type="text"
-                          value={rx.duration}
-                          onChange={(e) =>
-                            handleUpdateRx(rx.rowId, 'duration', e.target.value)
-                          }
-                          placeholder="Duration"
-                          className={styles.miniInput}
-                          style={{ width: 84 }}
-                        />
-                        <input
-                          type="text"
-                          value={rx.instructions}
-                          onChange={(e) =>
-                            handleUpdateRx(
-                              rx.rowId,
-                              'instructions',
-                              e.target.value
-                            )
-                          }
-                          placeholder="Notes"
-                          className={styles.miniInput}
-                          style={{ width: 120 }}
-                        />
-                      </div>
+                          <div className={styles.rxInlineControls}>
+                            <input
+                              type="text"
+                              value={rx.dosage}
+                              onChange={(e) =>
+                                handleUpdateRx(
+                                  rx.rowId,
+                                  'dosage',
+                                  e.target.value
+                                )
+                              }
+                              placeholder="Dosage"
+                              className={styles.miniInput}
+                              style={{ width: 92 }}
+                            />
+                            <select
+                              value={rx.route}
+                              onChange={(e) =>
+                                handleUpdateRx(rx.rowId, 'route', e.target.value)
+                              }
+                              className={styles.miniSelect}
+                            >
+                              {ROUTES.map((r) => (
+                                <option key={r} value={r}>
+                                  {r}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              value={rx.timing}
+                              onChange={(e) =>
+                                handleUpdateRx(
+                                  rx.rowId,
+                                  'timing',
+                                  e.target.value
+                                )
+                              }
+                              className={styles.miniSelect}
+                            >
+                              {TIMINGS.map((t) => (
+                                <option key={t} value={t}>
+                                  {t}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              value={rx.duration}
+                              onChange={(e) =>
+                                handleUpdateRx(
+                                  rx.rowId,
+                                  'duration',
+                                  e.target.value
+                                )
+                              }
+                              placeholder="Duration"
+                              className={styles.miniInput}
+                              style={{ width: 84 }}
+                            />
+                            <input
+                              type="text"
+                              value={rx.instructions}
+                              onChange={(e) =>
+                                handleUpdateRx(
+                                  rx.rowId,
+                                  'instructions',
+                                  e.target.value
+                                )
+                              }
+                              placeholder="Notes"
+                              className={styles.miniInput}
+                              style={{ width: 120 }}
+                            />
+                          </div>
+                        </div>
+                      </details>
                     </td>
                     <td className={styles.colNum}>
-                      <input
-                        type="number"
-                        min="1"
-                        value={rx.quantity}
-                        onChange={(e) =>
-                          handleUpdateRx(rx.rowId, 'quantity', e.target.value)
-                        }
-                        className={styles.qtyInput}
-                        aria-label={`Quantity for ${rx.medicineName}`}
-                      />
+                      <div className={styles.qtyStepper}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateRx(
+                              rx.rowId,
+                              'quantity',
+                              Math.max(1, (Number(rx.quantity) || 1) - 1)
+                            )
+                          }
+                          className={styles.qtyStepBtn}
+                          aria-label={`Decrease quantity for ${rx.medicineName}`}
+                        >
+                          −
+                        </button>
+                        <input
+                          type="number"
+                          min="1"
+                          value={rx.quantity}
+                          onChange={(e) =>
+                            handleUpdateRx(rx.rowId, 'quantity', e.target.value)
+                          }
+                          className={styles.qtyStepInput}
+                          aria-label={`Quantity for ${rx.medicineName}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateRx(
+                              rx.rowId,
+                              'quantity',
+                              (Number(rx.quantity) || 1) + 1
+                            )
+                          }
+                          className={styles.qtyStepBtn}
+                          aria-label={`Increase quantity for ${rx.medicineName}`}
+                        >
+                          +
+                        </button>
+                      </div>
                     </td>
                     <td className={styles.colNum}>₹{rate}</td>
                     <td className={styles.colNum}>
@@ -1332,23 +1422,25 @@ function BillingWorkspace() {
                 />
               </div>
               <div className={styles.fieldGroup}>
-                <div className={styles.labelWithAction}>
-                  <label className={styles.fieldLabel}>Amount Paid (₹)</label>
+                <label className={styles.fieldLabel}>Amount Paid (₹)</label>
+                <div className={styles.amountPaidRow}>
+                  <input
+                    type="number"
+                    min="0"
+                    value={amountPaid}
+                    onChange={(e) => setAmountPaid(e.target.value)}
+                    className={styles.input}
+                  />
                   <button
                     type="button"
                     onClick={() => setAmountPaid(String(totals.grandTotal))}
-                    className={styles.inlineActionBtn}
+                    disabled={totals.grandTotal === 0 || Number(amountPaid) === totals.grandTotal}
+                    className={styles.payFullBtn}
+                    title={`Fill full amount ₹${totals.grandTotal}`}
                   >
-                    Fill Full
+                    Full ₹{totals.grandTotal}
                   </button>
                 </div>
-                <input
-                  type="number"
-                  min="0"
-                  value={amountPaid}
-                  onChange={(e) => setAmountPaid(e.target.value)}
-                  className={styles.input}
-                />
               </div>
             </div>
           </div>

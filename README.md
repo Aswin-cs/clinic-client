@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CarePlus Clinic Desk — Frontend
+
+Next.js (App Router) frontend for **CarePlus / Arogya Dental & Medical Clinic**, styled with a clean teal Material Design 3 system and `lucide-react` icons.
+
+## Pages & Routes
+
+| Route | Description |
+| :--- | :--- |
+| `/` | Clean bento grid clinic command hub with live queue metrics, quick `Start Consult` shortcut, doctors on duty, and links to all modules. |
+| `/login` | Staff authentication (`ADMIN`, `DOCTOR`, `RECEPTIONIST`) with dedicated authenticated status screen and logout. |
+| `/booking` | Walk-in & phone booking with debounced paginated phone lookup, OTP verification, up to 4 family member profiles (including single-row ABO + Rh blood group toggle, allergies & chronic conditions), and live queue. |
+| `/queue` | Today's queue board with status filter chips, consultation progression, and billing side sheet. |
+| `/patients` | Patients directory with search, `All` / `By Family` / `Partial Payment` filters, and `/patients/[id]` clinical history & billing ledger. |
+| `/billing` | Single-column Medical Invoice / Bill Sheet & e-Rx builder powered by the `Medicine` catalog: searchable paginated patient/appointment picker, vitals & live BMI, debounced paginated medicine search, schedule frequency chips, and itemized INR billing saving to both `VisitRecord` and `Bill`. |
+| `/assistant` | Protected, strictly read-only Gemini AI workspace with two-pane context panel, debounced paginated `@`-mention patient search, structured `chatRouterSchema` result cards (`Bill`, `Appointment`, `Patient`, `Doctor`, `VisitRecord`, `Medicine`), clickable follow-up prompts, custom orbital loading indicator, and Web Audio completion chime with mute toggle. |
+| `/print/[id]` | Printable A4 tax invoice receipt with direct client-side PDF download. |
+
+## Keyboard Shortcuts
+
+- `Alt + 1` → `/booking`
+- `Alt + 2` → `/queue`
+- `Alt + 3` → `/patients`
+- `Alt + 4` → `/assistant`
+- `Alt + 5` → `/billing`
+- `Alt + L` → `/login`
+- `?` → Toggle Keyboard Shortcuts modal
 
 ## Getting Started
 
-First, run the development server:
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+2. **Configure environment (optional):**
+   Create `.env.local` in `client/` if your backend runs on a non-default URL:
+   ```env
+   NEXT_PUBLIC_API_URL=http://localhost:5000/api
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. **Run development server:**
+   ```bash
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Lint:**
+   ```bash
+   npm run lint
+   ```
