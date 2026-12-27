@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { getAppointments, updateAppointment } from '@/lib/api';
 import BillingSideSheet from '@/components/BillingSideSheet';
+import HoldButton from '@/components/HoldButton';
 import { QueueTableRowSkeleton } from '@/components/Skeleton';
 import Snackbar from '@/components/Snackbar';
 import styles from './queue.module.css';
@@ -302,16 +303,17 @@ export default function QueuePage() {
                               Start Consult
                             </button>
                           ) : bucket === 'consultation' ? (
-                            <button
-                              type="button"
-                              disabled={updatingId === appt._id}
-                              onClick={() =>
+                            <HoldButton
+                              compact
+                              duration={2000}
+                              loading={updatingId === appt._id}
+                              onComplete={() =>
                                 handleStatusChange(appt._id, 'Completed')
                               }
-                              className={styles.markCompleteBtn}
-                            >
-                              Mark Completed
-                            </button>
+                              label="Mark Completed"
+                              holdingLabel="Hold…"
+                              loadingLabel="Completing…"
+                            />
                           ) : null}
 
                           <button

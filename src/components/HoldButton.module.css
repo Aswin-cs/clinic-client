@@ -46,6 +46,38 @@
   box-shadow: none;
 }
 
+.holdBtnCompact {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+  background-color: #d4ecea;
+  color: #003e3e;
+  box-shadow: none;
+}
+
+.holdBtnCompact:hover:not(:disabled) {
+  background-color: #c2e3e0;
+  box-shadow: none;
+}
+
+.holdBtnCompact.holdBtnHolding {
+  color: #ffffff;
+  background-color: #005858;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.holdBtnCompact .durationHint {
+  font-size: 10px;
+  padding: 1px 6px;
+  background-color: rgba(0, 78, 78, 0.14);
+}
+
+.holdBtnCompact.holdBtnHolding .durationHint {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
 /* Smooth left-to-right pressure fill bar */
 .fillBar {
   position: absolute;

@@ -8,6 +8,7 @@ export default function HoldButton({
   duration = 2000,
   disabled = false,
   loading = false,
+  compact = false,
   icon = null,
   label = 'Hold to Save',
   holdingLabel = 'Keep holding…',
@@ -112,8 +113,10 @@ export default function HoldButton({
         duration / 1000
       )} seconds)`}
       className={`${styles.holdBtn} ${
-        holding ? styles.holdBtnHolding : ''
-      } ${completed ? styles.holdBtnComplete : ''}`}
+        compact ? styles.holdBtnCompact : ''
+      } ${holding ? styles.holdBtnHolding : ''} ${
+        completed ? styles.holdBtnComplete : ''
+      }`}
     >
       <span
         className={styles.fillBar}
