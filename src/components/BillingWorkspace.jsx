@@ -18,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import useDebounce from '@/hooks/useDebounce';
+import HoldButton from '@/components/HoldButton';
 import {
   getAppointments,
   getBills,
@@ -1482,15 +1483,16 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
               <span>Open Printable Receipt</span>
             </Link>
           )}
-          <button
-            type="button"
-            disabled={saving || !selectedApptId}
-            onClick={handleSaveAll}
-            className={styles.primaryBtn}
-          >
-            <Save size={16} aria-hidden="true" />
-            <span>{saving ? 'Saving...' : 'Save Prescription & Bill'}</span>
-          </button>
+          <HoldButton
+            onComplete={handleSaveAll}
+            duration={2000}
+            disabled={!selectedApptId}
+            loading={saving}
+            icon={<Save size={16} aria-hidden="true" />}
+            label="Hold to Save Prescription & Bill"
+            holdingLabel="Hold to confirm…"
+            loadingLabel="Saving…"
+          />
         </div>
       </footer>
     </article>
