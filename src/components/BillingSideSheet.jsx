@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import {
   AlertTriangle,
+  ArrowUpRight,
   Check,
   CheckCircle2,
   Clock,
@@ -242,6 +244,22 @@ export default function BillingSideSheet({
                 {appointment.tokenNumber} • {doctor?.name || 'Doctor'} •{' '}
                 {appointment.chiefComplaint || 'General Consultation'}
               </p>
+              <Link
+                href={`/bill/${appointment._id}`}
+                style={{
+                  marginLeft: 'auto',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: 'var(--primary)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <span>Open Bill &amp; Rx</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
             </div>
           </header>
 
@@ -505,6 +523,15 @@ export default function BillingSideSheet({
 
         {/* Sticky Bottom Action Bar */}
         <footer className={styles.sheetFooter}>
+          <Link
+            href={`/bill/${appointment._id}`}
+            className={styles.outlineBtn}
+            style={{ textDecoration: 'none' }}
+          >
+            <ArrowUpRight size={17} aria-hidden="true" />
+            <span>Full Bill &amp; Rx</span>
+          </Link>
+
           <button
             type="button"
             onClick={() =>

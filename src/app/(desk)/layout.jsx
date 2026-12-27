@@ -19,6 +19,7 @@ const PAGE_LABELS = [
   { prefix: '/queue', label: "Today's Queue Board" },
   { prefix: '/patients', label: 'Patient Clinical History & Billing' },
   { prefix: '/billing', label: 'Pharmacy Billing & Prescriptions' },
+  { prefix: '/bill/', label: 'Pharmacy Bill & e-Rx' },
   { prefix: '/assistant', label: 'Clinic AI Assistant (Read-Only)' },
   { prefix: '/staff', label: 'Staff Directory' },
 ];
