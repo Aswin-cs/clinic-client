@@ -72,24 +72,16 @@
 .profileCard {
   position: relative;
   overflow: hidden;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #ffffff 0%, #f4fbf9 100%);
-  border: 1px solid rgba(190, 201, 200, 0.75);
-  padding: 24px 28px;
+  border-radius: 18px;
+  background-color: #ffffff;
+  border: 1px solid #cddcd9;
+  border-left: 4px solid #006a6a;
+  box-shadow: 0 2px 8px rgba(15, 29, 29, 0.04);
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
-}
-
-.profileCard::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #006a6a 0%, #26a69a 60%, #9cf1f0 100%);
+  gap: 18px;
 }
 
 .profileLeft {
@@ -99,20 +91,19 @@
 }
 
 .avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, #9cf1f0 0%, #cce8e7 100%);
-  color: var(--on-primary-container);
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background-color: #006a6a;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
-  font-size: 28px;
-  line-height: 34px;
+  font-size: 26px;
+  line-height: 32px;
   font-weight: 700;
   flex-shrink: 0;
-  box-shadow: 0 0 0 4px rgba(156, 241, 240, 0.35);
 }
 
 .profileInfo {
@@ -1048,7 +1039,6 @@
   .container,
   .topBarRow,
   .profileCard,
-  .profileCard::before,
   .avatar,
   .alertPill,
   .noAlertsPill,
@@ -1070,4 +1060,142 @@
     animation: none;
     transition: none;
   }
+}
+
+/* Semantic Left Accent Stripes on Visit Cards */
+.visitCardCompleted {
+  border-left: 4px solid #16a34a;
+}
+
+.visitCardActive {
+  border-left: 4px solid #2563eb;
+}
+
+.visitCardWaiting {
+  border-left: 4px solid #d97706;
+}
+
+.encounterBadge {
+  border-radius: 9999px;
+  background-color: #e4f4f3;
+  color: #004e4e;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Prescribed Medicines Block inside Visit Card */
+.rxBox {
+  border-radius: 12px;
+  background-color: #f4f9f8;
+  border: 1px solid #d7e5e3;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rxBoxTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #005555;
+}
+
+.rxChipsWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rxPill {
+  border-radius: 8px;
+  background-color: #ffffff;
+  border: 1px solid #cddcd9;
+  padding: 4px 9px;
+  font-size: 12px;
+  color: #162e2d;
+}
+
+/* Visit Card Action Footer */
+.visitCardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #e7efed;
+}
+
+.visitActionPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  background-color: #006a6a;
+  color: #ffffff;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.visitActionPrimary:hover {
+  background-color: #004e4e;
+  transform: translateY(-1px);
+}
+
+.visitActionGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 1px solid #c9dcd9;
+  background-color: #ffffff;
+  color: #1f3938;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.visitActionGhost:hover {
+  border-color: #006a6a;
+  color: #005555;
+  background-color: #eef7f6;
+}
+
+/* Ledger Row Actions */
+.rowActionsRight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.editBillBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  background-color: #e2f4f2;
+  border: 1px solid #b8dedb;
+  color: #004e4e;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.editBillBtn:hover {
+  background-color: #006a6a;
+  border-color: #006a6a;
+  color: #ffffff;
 }

@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Droplets,
   FileText,
+  Pill,
   Printer,
   Receipt,
   ShieldCheck,
@@ -497,7 +498,18 @@ function PatientHistoryContent() {
                       (vitals.bloodPressure ||
                         vitals.temperatureF ||
                         vitals.pulseBpm ||
-                        vitals.weightKg);
+                        vitals.spo2Percent ||
+                        vitals.weightKg ||
+                        vitals.bmi);
+                    const rxList = Array.isArray(visit?.prescriptions)
+                      ? visit.prescriptions
+                      : [];
+                    const cardAccentClass =
+                      appt.status === 'Completed'
+                        ? styles.visitCardCompleted
+                        : appt.status === 'In-Consultation'
+                          ? styles.visitCardActive
+                          : styles.visitCardWaiting;
 
                     return (
                       <div key={appt._id} className={styles.timelineEntry}>
@@ -505,7 +517,7 @@ function PatientHistoryContent() {
                           className={styles.timelineDot}
                           aria-hidden="true"
                         />
-                        <article className={styles.visitCard}>
+                        <article className={`${styles.visitCard} ${cardAccentClass}`}>
                           <div className={styles.visitHeader}>
                             <div className={styles.visitDateGroup}>
                               <span className={styles.visitDate}>
@@ -514,6 +526,11 @@ function PatientHistoryContent() {
                               <span className={styles.tokenBadge}>
                                 Token #{tokenPadded}
                               </span>
+                              {visit?.encounterType ? (
+                                <span className={styles.encounterBadge}>
+                                  {visit.encounterType}
+                                </span>
+                              ) : null}
                             </div>
                             <span
                               className={`${styles.visitStatusPill} ${statusClass}`}
@@ -537,6 +554,14 @@ function PatientHistoryContent() {
                                 <span>Diagnosis: {visit.diagnosis}</span>
                               </span>
                             ) : null}
+                            {visit?.followUpDate ? (
+                              <span className={styles.visitMetaItem}>
+                                <CalendarCheck size={14} aria-hidden="true" />
+                                <span>
+                                  Follow-up: {formatVisitDate(visit.followUpDate)}
+                                </span>
+                              </span>
+                            ) : null}
                           </div>
 
                           {hasVitals ? (
@@ -556,17 +581,70 @@ function PatientHistoryContent() {
                                   Pulse: {vitals.pulseBpm} bpm
                                 </span>
                               ) : null}
+                              {vitals.spo2Percent ? (
+                                <span className={styles.vitalChip}>
+                                  SpO₂: {vitals.spo2Percent}%
+                                </span>
+                              ) : null}
                               {vitals.weightKg ? (
                                 <span className={styles.vitalChip}>
                                   Weight: {vitals.weightKg} kg
                                 </span>
                               ) : null}
+                              {vitals.bmi ? (
+                                <span className={styles.vitalChip}>
+                                  BMI: {vitals.bmi}
+                                </span>
+                              ) : null}
+                            </div>
+                          ) : null}
+
+                          {rxList.length > 0 ? (
+                            <div className={styles.rxBox}>
+                              <div className={styles.rxBoxTitle}>
+                                <Pill size={13} aria-hidden="true" />
+                                <span>
+                                  Prescribed Medicines ({rxList.length})
+                                </span>
+                              </div>
+                              <div className={styles.rxChipsWrap}>
+                                {rxList.map((rx, idx) => (
+                                  <span
+                                    key={`${rx.medicineName}-${idx}`}
+                                    className={styles.rxPill}
+                                  >
+                                    <strong>{rx.medicineName}</strong>
+                                    {rx.dosage ? ` (${rx.dosage})` : ''}
+                                    {rx.frequency ? ` • ${rx.frequency}` : ''}
+                                    {rx.duration ? ` • ${rx.duration}` : ''}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
                           ) : null}
 
                           <div className={styles.visitNotesBox}>
                             {visit?.clinicalNotes ||
                               `Attended by ${doctorName}. Appointment status: ${appt.status}.`}
+                          </div>
+
+                          <div className={styles.visitCardFooter}>
+                            <Link
+                              href={`/bill/${appt._id}`}
+                              className={styles.visitActionPrimary}
+                            >
+                              <Receipt size={14} aria-hidden="true" />
+                              <span>Open Bill &amp; Rx</span>
+                            </Link>
+                            <Link
+                              href={`/print/${appt._id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={styles.visitActionGhost}
+                            >
+                              <Printer size={14} aria-hidden="true" />
+                              <span>Print Receipt</span>
+                            </Link>
                           </div>
                         </article>
                       </div>
@@ -701,15 +779,34 @@ function PatientHistoryContent() {
                               </span>
                             </td>
                             <td className={`${styles.td} ${styles.tdRight}`}>
-                              <Link
-                                href={`/print/${bill._id}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={styles.printLinkBtn}
-                              >
-                                <Printer size={14} aria-hidden="true" />
-                                <span>Print</span>
-                              </Link>
+                              <div className={styles.rowActionsRight}>
+                                {(bill.appointmentId?._id ||
+                                  bill.appointmentId) && (
+                                  <Link
+                                    href={`/bill/${
+                                      bill.appointmentId?._id ||
+                                      bill.appointmentId
+                                    }`}
+                                    className={styles.editBillBtn}
+                                  >
+                                    <Receipt size={13} aria-hidden="true" />
+                                    <span>Bill</span>
+                                  </Link>
+                                )}
+                                <Link
+                                  href={`/print/${
+                                    bill.appointmentId?._id ||
+                                    bill.appointmentId ||
+                                    bill._id
+                                  }`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={styles.printLinkBtn}
+                                >
+                                  <Printer size={14} aria-hidden="true" />
+                                  <span>Print</span>
+                                </Link>
+                              </div>
                             </td>
                           </tr>
                         );
