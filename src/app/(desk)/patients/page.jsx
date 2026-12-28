@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  AlertCircle,
   AlertTriangle,
   ArrowRight,
   CalendarPlus,
   CheckCircle2,
   Home,
+  LayoutGrid,
+  List,
   Search,
   Smartphone,
   Users,
@@ -43,7 +44,10 @@ function getBillAmounts(bill) {
 function PatientCard({ patient, billingStats, hidePhone = false }) {
   const initial = (patient.fullName || 'P')[0].toUpperCase();
   const genderInitial = patient.gender ? patient.gender[0].toUpperCase() : '';
-  const firstAlert = patient.allergies?.[0] || patient.chronicConditions?.[0];
+  const allergies = Array.isArray(patient.allergies) ? patient.allergies : [];
+  const conditions = Array.isArray(patient.chronicConditions)
+    ? patient.chronicConditions
+    : [];
 
   const hasBills = Number(billingStats?.billCount ?? 0) > 0;
   const hasPartial = Boolean(billingStats?.hasPartial);
@@ -55,60 +59,79 @@ function PatientCard({ patient, billingStats, hidePhone = false }) {
       ? Math.min(100, Math.round((totalPaid / totalBilled) * 100))
       : 0;
 
+  const accentClass = hasPartial
+    ? styles.cardAccentPartial
+    : totalDue > 0
+      ? styles.cardAccentDue
+      : hasBills
+        ? styles.cardAccentCleared
+        : '';
+
   return (
-    <article className={styles.patientCard}>
+    <article className={`${styles.patientCard} ${accentClass}`}>
       <div>
         <div className={styles.cardTop}>
-          <div className={styles.cardIdentity}>
+          <div className={styles.identity}>
             <div className={styles.avatar}>{initial}</div>
             <div style={{ minWidth: 0 }}>
               <h3 className={styles.name}>{patient.fullName}</h3>
               <p className={styles.meta}>
                 {patient.relation} • {patient.age}
                 {genderInitial}
-                {patient.bloodGroup ? ` • ${patient.bloodGroup}` : ''}
               </p>
             </div>
           </div>
           <span className={styles.uhidChip}>{patient.uhid}</span>
         </div>
 
-        <div className={styles.badgesRow} style={{ marginTop: '12px' }}>
-          {!hidePhone ? (
-            <span className={styles.phonePill}>
-              <Smartphone size={12} aria-hidden="true" />
+        <div className={styles.badgesRow} style={{ marginTop: 11 }}>
+          {!hidePhone && (
+            <span className={`${styles.pill} ${styles.pillPhone}`}>
+              <Smartphone size={11} aria-hidden="true" />
               <span>+91 {formatIndianPhone(patient.phone)}</span>
             </span>
-          ) : null}
+          )}
+
+          {patient.bloodGroup && (
+            <span className={`${styles.pill} ${styles.pillBlood}`}>
+              {patient.bloodGroup}
+            </span>
+          )}
 
           {hasPartial ? (
-            <span className={styles.partialPill}>
-              <Wallet size={12} aria-hidden="true" />
-              <span>Partial • ₹{totalDue.toLocaleString('en-IN')} due</span>
+            <span className={`${styles.pill} ${styles.pillPartial}`}>
+              <Wallet size={11} aria-hidden="true" />
+              <span>Partial • ₹{totalDue.toLocaleString('en-IN')}</span>
             </span>
           ) : totalDue > 0 ? (
-            <span className={styles.duePill}>
-              <span>₹{totalDue.toLocaleString('en-IN')} due</span>
+            <span className={`${styles.pill} ${styles.pillDue}`}>
+              ₹{totalDue.toLocaleString('en-IN')} due
             </span>
           ) : hasBills ? (
-            <span className={styles.clearedPill}>
-              <CheckCircle2 size={12} aria-hidden="true" />
+            <span className={`${styles.pill} ${styles.pillCleared}`}>
+              <CheckCircle2 size={11} aria-hidden="true" />
               <span>Cleared</span>
             </span>
           ) : null}
 
-          {firstAlert ? (
-            <span className={styles.alertPill}>
-              <AlertTriangle size={12} aria-hidden="true" />
-              <span>{firstAlert}</span>
+          {conditions.slice(0, 2).map((c) => (
+            <span key={c} className={`${styles.pill} ${styles.pillCondition}`}>
+              {c}
             </span>
-          ) : null}
+          ))}
+
+          {allergies.slice(0, 2).map((a) => (
+            <span key={a} className={`${styles.pill} ${styles.pillAllergy}`}>
+              <AlertTriangle size={11} aria-hidden="true" />
+              <span>{a}</span>
+            </span>
+          ))}
         </div>
       </div>
 
-      {hasBills && (totalDue > 0 || hasPartial) ? (
-        <div className={styles.paymentProgressCard}>
-          <div className={styles.paymentProgressTop}>
+      {hasBills && (totalDue > 0 || hasPartial) && (
+        <div className={styles.progressCard}>
+          <div className={styles.progressTop}>
             <span className={styles.paidText}>
               Paid ₹{totalPaid.toLocaleString('en-IN')}
             </span>
@@ -117,32 +140,138 @@ function PatientCard({ patient, billingStats, hidePhone = false }) {
             </span>
           </div>
           <div className={styles.progressTrack} aria-hidden="true">
-            <div
-              className={
-                totalDue === 0
-                  ? styles.progressFillPaid
-                  : styles.progressFillPartial
-              }
-              style={{ width: `${paidPct}%` }}
-            />
+            <div className={styles.progressFill} style={{ width: `${paidPct}%` }} />
           </div>
         </div>
-      ) : null}
+      )}
 
       <div className={styles.cardFooter}>
-        <Link
-          href={`/patients/${patient._id}`}
-          className={styles.historyLink}
-        >
-          <span>View Clinical History &amp; Billing</span>
-          <ArrowRight
-            size={16}
-            className={styles.historyArrow}
-            aria-hidden="true"
-          />
+        <Link href={`/patients/${patient._id}`} className={styles.historyLink}>
+          <span>Clinical History &amp; Bills</span>
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+        <Link href="/booking" className={styles.quickBookLink}>
+          + Book
         </Link>
       </div>
     </article>
+  );
+}
+
+function PatientsTable({ list, billingByPatient }) {
+  return (
+    <div className={styles.tableCard}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Mobile</th>
+            <th>Blood &amp; Medical Alerts</th>
+            <th>Billing Status</th>
+            <th style={{ textAlign: 'right' }}>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((patient) => {
+            const stats = billingByPatient.get(patient._id);
+            const hasBills = Number(stats?.billCount ?? 0) > 0;
+            const hasPartial = Boolean(stats?.hasPartial);
+            const totalDue = Number(stats?.totalDue ?? 0);
+            const initial = (patient.fullName || 'P')[0].toUpperCase();
+            const genderInitial = patient.gender
+              ? patient.gender[0].toUpperCase()
+              : '';
+            const allergies = Array.isArray(patient.allergies)
+              ? patient.allergies
+              : [];
+            const conditions = Array.isArray(patient.chronicConditions)
+              ? patient.chronicConditions
+              : [];
+
+            return (
+              <tr key={patient._id}>
+                <td>
+                  <div className={styles.tablePatientCell}>
+                    <span className={styles.avatarSm}>{initial}</span>
+                    <div>
+                      <div className={styles.name}>{patient.fullName}</div>
+                      <div className={styles.meta}>
+                        {patient.uhid} • {patient.relation} • {patient.age}
+                        {genderInitial}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  +91 {formatIndianPhone(patient.phone)}
+                </td>
+                <td>
+                  <div className={styles.badgesRow}>
+                    {patient.bloodGroup && (
+                      <span className={`${styles.pill} ${styles.pillBlood}`}>
+                        {patient.bloodGroup}
+                      </span>
+                    )}
+                    {conditions.slice(0, 2).map((c) => (
+                      <span
+                        key={c}
+                        className={`${styles.pill} ${styles.pillCondition}`}
+                      >
+                        {c}
+                      </span>
+                    ))}
+                    {allergies.slice(0, 2).map((a) => (
+                      <span
+                        key={a}
+                        className={`${styles.pill} ${styles.pillAllergy}`}
+                      >
+                        {a}
+                      </span>
+                    ))}
+                    {!patient.bloodGroup &&
+                      conditions.length === 0 &&
+                      allergies.length === 0 && (
+                        <span className={styles.meta}>—</span>
+                      )}
+                  </div>
+                </td>
+                <td>
+                  {hasPartial ? (
+                    <span className={`${styles.pill} ${styles.pillPartial}`}>
+                      Partial • ₹{totalDue.toLocaleString('en-IN')} due
+                    </span>
+                  ) : totalDue > 0 ? (
+                    <span className={`${styles.pill} ${styles.pillDue}`}>
+                      ₹{totalDue.toLocaleString('en-IN')} due
+                    </span>
+                  ) : hasBills ? (
+                    <span className={`${styles.pill} ${styles.pillCleared}`}>
+                      Cleared
+                    </span>
+                  ) : (
+                    <span className={styles.meta}>No bills</span>
+                  )}
+                </td>
+                <td>
+                  <div className={styles.tableActionsCell}>
+                    <Link
+                      href={`/patients/${patient._id}`}
+                      className={styles.historyLink}
+                    >
+                      <span>History</span>
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </Link>
+                    <Link href="/booking" className={styles.quickBookLink}>
+                      + Book
+                    </Link>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -150,13 +279,14 @@ export default function PatientsPage() {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query, 300);
   const [filterMode, setFilterMode] = useState('all'); // 'all' | 'family' | 'partial'
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
   const [patients, setPatients] = useState([]);
   const [bills, setBills] = useState([]);
   const [billsUnavailable, setBillsUnavailable] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const searchInputRef = useRef(null);
 
-  // Patients shortcuts: Ctrl+K (focus search), 1-3 (switch All / Family / Partial filter)
+  // Shortcuts: Ctrl+K (focus search), 1-3 (switch filter tabs)
   useEffect(() => {
     const handleKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -228,7 +358,6 @@ export default function PatientsPage() {
     }
   };
 
-  // Map patientId -> { totalBilled, totalPaid, totalDue, hasPartial, billCount }
   const billingByPatient = useMemo(() => {
     const map = new Map();
 
@@ -265,9 +394,10 @@ export default function PatientsPage() {
     return map;
   }, [bills]);
 
-  const partialPatients = useMemo(() => {
-    return patients.filter((p) => billingByPatient.get(p._id)?.hasPartial);
-  }, [patients, billingByPatient]);
+  const partialPatients = useMemo(
+    () => patients.filter((p) => billingByPatient.get(p._id)?.hasPartial),
+    [patients, billingByPatient]
+  );
 
   const familyGroups = useMemo(() => {
     const groupMap = new Map();
@@ -306,94 +436,61 @@ export default function PatientsPage() {
     return sum;
   }, [patients, billingByPatient]);
 
+  const visibleList = filterMode === 'partial' ? partialPatients : patients;
+
   return (
     <div className={styles.container}>
-      {/* Locked Top Hero Command Card */}
-      <header className={styles.heroCard}>
-        <div className={styles.heroTopRow}>
+      {/* Locked Command Header */}
+      <header className={styles.headerCard}>
+        <div className={styles.headerTop}>
           <div className={styles.titleGroup}>
-            <span className={styles.heroIconBox} aria-hidden="true">
-              <Users size={24} strokeWidth={2} />
+            <span className={styles.titleIcon} aria-hidden="true">
+              <Users size={22} />
             </span>
             <div>
               <h2 className={styles.heading}>Patients Directory</h2>
               <p className={styles.subheading}>
-                Instant search across patients, family groups, and partial
-                payment balances.
+                Search by name, UHID, or mobile • Color-coded billing &amp;
+                medical alert overview.
               </p>
             </div>
           </div>
 
-          <div className={styles.kpiStrip} aria-label="Directory summary">
-            <div className={styles.kpiMiniCard}>
-              <span
-                className={`${styles.kpiMiniIcon} ${styles.kpiTeal}`}
-                aria-hidden="true"
-              >
-                <Users size={15} />
-              </span>
-              <div>
-                <p className={styles.kpiMiniLabel}>Patients</p>
-                <p className={styles.kpiMiniVal}>{patients.length}</p>
-              </div>
+          <div className={styles.statsRow} aria-label="Directory summary">
+            <div className={styles.statTile}>
+              <span className={styles.statLabel}>Patients</span>
+              <span className={styles.statVal}>{patients.length}</span>
             </div>
-
-            <div className={styles.kpiMiniCard}>
-              <span
-                className={`${styles.kpiMiniIcon} ${styles.kpiNeutral}`}
-                aria-hidden="true"
-              >
-                <Home size={15} />
-              </span>
-              <div>
-                <p className={styles.kpiMiniLabel}>Families</p>
-                <p className={styles.kpiMiniVal}>{familyGroups.length}</p>
-              </div>
+            <div className={styles.statTile}>
+              <span className={styles.statLabel}>Families</span>
+              <span className={styles.statVal}>{familyGroups.length}</span>
             </div>
-
-            <div className={styles.kpiMiniCard}>
-              <span
-                className={`${styles.kpiMiniIcon} ${styles.kpiWarn}`}
-                aria-hidden="true"
-              >
-                <Wallet size={15} />
-              </span>
-              <div>
-                <p className={styles.kpiMiniLabel}>Partial</p>
-                <p className={styles.kpiMiniVal}>{partialPatients.length}</p>
-              </div>
+            <div className={styles.statTile}>
+              <span className={styles.statLabel}>Partial</span>
+              <span className={styles.statVal}>{partialPatients.length}</span>
             </div>
-
-            <div className={styles.kpiMiniCard}>
+            <div
+              className={`${styles.statTile} ${
+                totalOutstanding > 0 ? styles.statTileAlert : ''
+              }`}
+            >
+              <span className={styles.statLabel}>Total Due</span>
               <span
-                className={`${styles.kpiMiniIcon} ${styles.kpiDue}`}
-                aria-hidden="true"
+                className={`${styles.statVal} ${
+                  totalOutstanding > 0 ? styles.statValDue : ''
+                }`}
               >
-                <AlertCircle size={15} />
+                ₹{totalOutstanding.toLocaleString('en-IN')}
               </span>
-              <div>
-                <p className={styles.kpiMiniLabel}>Total Due</p>
-                <p
-                  className={`${styles.kpiMiniVal} ${
-                    totalOutstanding > 0 ? styles.kpiMiniValDue : ''
-                  }`}
-                >
-                  ₹{totalOutstanding.toLocaleString('en-IN')}
-                </p>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Search & Filter Row */}
-        <div className={styles.controlsRow}>
+        {/* Search, Filter Tabs, View Switcher & CTA */}
+        <div className={styles.toolbar}>
           <form className={styles.searchForm} onSubmit={handleSearch}>
             <div className={styles.searchBox}>
-              <Search
-                size={18}
-                className={styles.searchIcon}
-                aria-hidden="true"
-              />
+              <Search size={16} color="#006a6a" aria-hidden="true" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -410,80 +507,99 @@ export default function PatientsPage() {
                   onClick={() => setQuery('')}
                   className={styles.clearBtn}
                 >
-                  <X size={13} aria-hidden="true" />
+                  <X size={12} aria-hidden="true" />
                 </button>
-              ) : null}
+              ) : (
+                <span className={styles.kbdHint}>Ctrl K</span>
+              )}
             </div>
             <button type="submit" className={styles.searchBtn}>
               Search
             </button>
           </form>
 
-          <div
-            className={styles.filterGroup}
-            role="group"
-            aria-label="Categorize patients"
-          >
-            <button
-              type="button"
-              aria-pressed={filterMode === 'all'}
-              onClick={() => setFilterMode('all')}
-              className={`${styles.filterChip} ${
-                filterMode === 'all' ? styles.filterChipActive : ''
-              }`}
+          <div className={styles.toolbarRight}>
+            <div
+              className={styles.filterTabs}
+              role="group"
+              aria-label="Categorize patients"
             >
-              <Users size={15} aria-hidden="true" />
-              <span>All Patients</span>
-              <span
-                className={`${styles.filterCount} ${
-                  filterMode === 'all' ? styles.filterCountActive : ''
+              <button
+                type="button"
+                aria-pressed={filterMode === 'all'}
+                onClick={() => setFilterMode('all')}
+                className={`${styles.filterTab} ${
+                  filterMode === 'all' ? styles.filterTabActive : ''
                 }`}
               >
-                {patients.length}
-              </span>
-            </button>
+                <Users size={13} aria-hidden="true" />
+                <span>All</span>
+                <span className={styles.tabCount}>{patients.length}</span>
+              </button>
 
-            <button
-              type="button"
-              aria-pressed={filterMode === 'family'}
-              onClick={() => setFilterMode('family')}
-              className={`${styles.filterChip} ${
-                filterMode === 'family' ? styles.filterChipActive : ''
-              }`}
-            >
-              <Home size={15} aria-hidden="true" />
-              <span>By Family</span>
-              <span
-                className={`${styles.filterCount} ${
-                  filterMode === 'family' ? styles.filterCountActive : ''
+              <button
+                type="button"
+                aria-pressed={filterMode === 'family'}
+                onClick={() => setFilterMode('family')}
+                className={`${styles.filterTab} ${
+                  filterMode === 'family' ? styles.filterTabActive : ''
                 }`}
               >
-                {familyGroups.length}
-              </span>
-            </button>
+                <Home size={13} aria-hidden="true" />
+                <span>By Family</span>
+                <span className={styles.tabCount}>{familyGroups.length}</span>
+              </button>
 
-            <button
-              type="button"
-              aria-pressed={filterMode === 'partial'}
-              onClick={() => setFilterMode('partial')}
-              className={`${styles.filterChip} ${
-                filterMode === 'partial' ? styles.filterChipActive : ''
-              }`}
-            >
-              <Wallet size={15} aria-hidden="true" />
-              <span>Partial Payment</span>
-              <span
-                className={`${styles.filterCount} ${
-                  partialPatients.length > 0
-                    ? styles.filterCountWarn
-                    : filterMode === 'partial'
-                      ? styles.filterCountActive
-                      : ''
+              <button
+                type="button"
+                aria-pressed={filterMode === 'partial'}
+                onClick={() => setFilterMode('partial')}
+                className={`${styles.filterTab} ${
+                  filterMode === 'partial' ? styles.filterTabActive : ''
                 }`}
               >
-                {partialPatients.length}
-              </span>
-            </button>
+                <Wallet size={13} aria-hidden="true" />
+                <span>Partial</span>
+                <span
+                  className={`${styles.tabCount} ${
+                    partialPatients.length > 0 ? styles.tabCountWarn : ''
+                  }`}
+                >
+                  {partialPatients.length}
+                </span>
+              </button>
+            </div>
+
+            {filterMode !== 'family' && (
+              <div
+                className={styles.viewToggle}
+                role="group"
+                aria-label="Display layout"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  aria-pressed={viewMode === 'grid'}
+                  title="Card Grid View"
+                  className={`${styles.viewBtn} ${
+                    viewMode === 'grid' ? styles.viewBtnActive : ''
+                  }`}
+                >
+                  <LayoutGrid size={15} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  aria-pressed={viewMode === 'table'}
+                  title="Compact Table View"
+                  className={`${styles.viewBtn} ${
+                    viewMode === 'table' ? styles.viewBtnActive : ''
+                  }`}
+                >
+                  <List size={15} aria-hidden="true" />
+                </button>
+              </div>
+            )}
 
             <Link href="/booking" className={styles.newBookingBtn}>
               <CalendarPlus size={15} aria-hidden="true" />
@@ -493,14 +609,10 @@ export default function PatientsPage() {
         </div>
       </header>
 
-      {/* Scrollable Results Area */}
-      <div className={styles.resultsScrollArea}>
+      {/* Scrollable Directory Results */}
+      <div className={styles.resultsScroll}>
         {isLoading ? (
-          <div
-            className={styles.grid}
-            role="status"
-            aria-label="Loading patients"
-          >
+          <div className={styles.grid} role="status" aria-label="Loading patients">
             <PatientCardSkeleton count={6} />
           </div>
         ) : filterMode === 'family' ? (
@@ -515,12 +627,12 @@ export default function PatientsPage() {
                 <section
                   key={group.phone}
                   aria-label={`Family ${formatIndianPhone(group.phone)}`}
-                  className={styles.familyGroupCard}
+                  className={styles.familyCard}
                 >
-                  <div className={styles.familyGroupHeader}>
+                  <div className={styles.familyHeader}>
                     <div className={styles.familyHeaderLeft}>
-                      <span className={styles.familyIconBox} aria-hidden="true">
-                        <Home size={18} />
+                      <span className={styles.familyIcon} aria-hidden="true">
+                        <Home size={17} />
                       </span>
                       <div>
                         <p className={styles.familyPhone}>
@@ -532,39 +644,36 @@ export default function PatientsPage() {
                       </div>
                     </div>
 
-                    <div className={styles.familyHeaderBadges}>
-                      <span className={styles.slotsMeter}>
+                    <div className={styles.familyBadges}>
+                      <span className={styles.slotMeter}>
                         <span className={styles.slotDots} aria-hidden="true">
                           {[0, 1, 2, 3].map((slotIdx) => (
                             <span
                               key={slotIdx}
                               className={
                                 slotIdx < group.members.length
-                                  ? styles.slotDotFilled
-                                  : styles.slotDotEmpty
+                                  ? styles.slotDotOn
+                                  : styles.slotDotOff
                               }
                             />
                           ))}
                         </span>
-                        <span>{group.members.length} / 4 Members</span>
+                        <span>{group.members.length} / 4</span>
                       </span>
 
-                      {group.hasPartial ? (
-                        <span className={styles.partialPill}>
-                          <Wallet size={12} aria-hidden="true" />
-                          <span>Partial Payment</span>
+                      {group.hasPartial && (
+                        <span className={`${styles.pill} ${styles.pillPartial}`}>
+                          Partial Payment
                         </span>
-                      ) : null}
+                      )}
 
                       {group.familyDue > 0 ? (
-                        <span className={styles.duePill}>
-                          Family Due: ₹
-                          {group.familyDue.toLocaleString('en-IN')}
+                        <span className={`${styles.pill} ${styles.pillDue}`}>
+                          Due: ₹{group.familyDue.toLocaleString('en-IN')}
                         </span>
                       ) : group.billCount > 0 ? (
-                        <span className={styles.clearedPill}>
-                          <CheckCircle2 size={12} aria-hidden="true" />
-                          <span>All Dues Cleared</span>
+                        <span className={`${styles.pill} ${styles.pillCleared}`}>
+                          All Cleared
                         </span>
                       ) : null}
                     </div>
@@ -584,41 +693,31 @@ export default function PatientsPage() {
               ))}
             </div>
           )
-        ) : filterMode === 'partial' ? (
-          partialPatients.length === 0 ? (
-            <div className={styles.emptyBox}>
-              <p className={styles.emptyTitle}>
-                {billsUnavailable
-                  ? 'Sign in required'
-                  : 'No partial payments found'}
-              </p>
-              <p>
-                {billsUnavailable
-                  ? 'Please sign in at /login to view patient billing and partial payment balances.'
-                  : 'All active bills are either fully settled or pending initial payment.'}
-              </p>
-            </div>
-          ) : (
-            <div className={styles.grid}>
-              {partialPatients.map((patient) => (
-                <PatientCard
-                  key={patient._id}
-                  patient={patient}
-                  billingStats={billingByPatient.get(patient._id)}
-                />
-              ))}
-            </div>
-          )
-        ) : patients.length === 0 ? (
+        ) : visibleList.length === 0 ? (
           <div className={styles.emptyBox}>
-            <p className={styles.emptyTitle}>No matching patient profiles</p>
+            <p className={styles.emptyTitle}>
+              {filterMode === 'partial' && billsUnavailable
+                ? 'Sign in required'
+                : filterMode === 'partial'
+                  ? 'No partial payments found'
+                  : 'No matching patient profiles'}
+            </p>
             <p>
-              Try searching by another name, UHID, or 10-digit mobile number.
+              {filterMode === 'partial' && billsUnavailable
+                ? 'Please sign in at /login to view patient billing balances.'
+                : filterMode === 'partial'
+                  ? 'All active bills are either fully settled or pending initial payment.'
+                  : 'Try searching by another name, UHID, or 10-digit mobile number.'}
             </p>
           </div>
+        ) : viewMode === 'table' ? (
+          <PatientsTable
+            list={visibleList}
+            billingByPatient={billingByPatient}
+          />
         ) : (
           <div className={styles.grid}>
-            {patients.map((patient) => (
+            {visibleList.map((patient) => (
               <PatientCard
                 key={patient._id}
                 patient={patient}
