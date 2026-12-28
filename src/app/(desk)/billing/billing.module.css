@@ -1,20 +1,25 @@
 .sheet {
   max-width: 1020px;
   margin: 0 auto;
-  border-radius: 20px;
-  background-color: #ffffff;
-  border: 1px solid #d1dfdd;
-  box-shadow: 0 2px 6px rgba(15, 29, 29, 0.04), 0 12px 32px rgba(15, 29, 29, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   overflow: visible;
 }
 
-/* Top Invoice Header */
+/* Top Invoice Header Card */
 .header {
-  padding: 24px 28px;
-  border-bottom: 1px solid #e3ecea;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background-color: #ffffff;
+  border: 1px solid #cddcd9;
+  box-shadow: 0 2px 6px rgba(15, 29, 29, 0.04);
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
@@ -317,9 +322,9 @@
 /* Banners */
 .alertSuccess,
 .alertError {
-  margin: 16px 28px 0;
-  border-radius: 12px;
-  padding: 10px 14px;
+  margin: 0;
+  border-radius: 14px;
+  padding: 11px 16px;
   font-size: 13px;
   font-weight: 600;
   display: flex;
@@ -339,13 +344,25 @@
   color: #7f1d1d;
 }
 
-/* Section Divider Wrapper */
+/* Distinct Section Cards with Clear Visual Separation */
 .section {
-  padding: 22px 28px;
-  border-bottom: 1px solid #e6efed;
+  border-radius: 18px;
+  background-color: #ffffff;
+  border: 1px solid #cddcd9;
+  border-left: 4px solid #006a6a;
+  padding: 20px 24px;
+  box-shadow: 0 2px 6px rgba(15, 29, 29, 0.04);
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.sectionPatient {
+  border-left-color: #006a6a;
+}
+
+.sectionRx {
+  border-left-color: #0d9488;
 }
 
 .sectionHeader {
@@ -354,21 +371,41 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  margin: -20px -24px 4px;
+  padding: 13px 24px;
+  border-radius: 14px 17px 0 0;
+  border-bottom: 1px solid #e1ebe9;
+  background-color: #f3f9f8;
 }
 
 .sectionTitleGroup {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+}
+
+.sectionBadgeNum {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #006a6a;
+  color: #ffffff;
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .sectionTitle {
   font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #2f4644;
+  letter-spacing: 0.06em;
+  color: #16302f;
 }
 
 /* Billed To / Provider Info Split */
@@ -885,17 +922,30 @@
   background-color: #bce6e3;
 }
 
-/* ==========================================
-   INVOICE FOOTER: PAYMENT & TOTALS (NO BOX)
-   ========================================== */
+/* Distinct Invoice Footer Card: Payment & Totals */
 .invoiceFooter {
-  padding: 24px 28px;
-  background-color: #f8fbfa;
-  border-top: 1px solid #e3ecea;
-  border-radius: 0 0 20px 20px;
+  padding: 0 24px 22px;
+  background-color: #ffffff;
+  border: 1px solid #c6d8d5;
+  border-left: 4px solid #004e4e;
+  border-radius: 18px;
+  box-shadow: 0 3px 10px rgba(15, 29, 29, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
+}
+
+.footerHeaderBand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 -24px;
+  padding: 13px 24px;
+  border-radius: 14px 17px 0 0;
+  background-color: #edf5f4;
+  border-bottom: 1px solid #d8e5e3;
 }
 
 .footerSplit {
@@ -1137,10 +1187,15 @@
   font-weight: 700;
 }
 
-/* Optional Collapsible Vitals Accordion */
+/* Optional Collapsible Vitals Accordion Card */
 .sectionCompact {
-  padding: 0 28px;
-  border-bottom: 1px solid #e6efed;
+  border-radius: 18px;
+  background-color: #ffffff;
+  border: 1px solid #cddae8;
+  border-left: 4px solid #2563eb;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(15, 29, 29, 0.03);
 }
 
 .vitalsAccordion {
@@ -1149,7 +1204,8 @@
 
 .vitalsSummary {
   list-style: none;
-  padding: 15px 0;
+  padding: 14px 24px;
+  background-color: #f3f7fd;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1157,6 +1213,11 @@
   gap: 10px;
   cursor: pointer;
   user-select: none;
+  transition: background-color 140ms ease;
+}
+
+.vitalsSummary:hover {
+  background-color: #eaf1fb;
 }
 
 .vitalsSummary::-webkit-details-marker {
@@ -1166,8 +1227,8 @@
 .optionalTag {
   font-size: 11px;
   font-weight: 600;
-  color: #5b716f;
-  background-color: #edf4f3;
+  color: #1e40af;
+  background-color: #dbeafe;
   border-radius: 9999px;
   padding: 2px 8px;
 }
@@ -1187,8 +1248,12 @@
   transform: rotate(180deg);
 }
 
+.vitalsAccordion[open] .vitalsSummary {
+  border-bottom: 1px solid #dbe6f5;
+}
+
 .vitalsAccordionBody {
-  padding-bottom: 20px;
+  padding: 18px 24px 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;

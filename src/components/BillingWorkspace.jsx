@@ -732,24 +732,22 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
         </div>
       )}
 
-      {/* Patient & Provider Info */}
+      {/* Section 1: Patient & Provider Info */}
       {patient && (
-        <section className={styles.section}>
-          <div className={styles.stepBar} aria-label="Billing workflow steps">
-            <span className={styles.stepPill}>
-              <span className={styles.stepNum}>1</span>
-              <span>Patient</span>
-            </span>
-            <span className={styles.stepArrow} aria-hidden="true">→</span>
-            <span className={styles.stepPill}>
-              <span className={styles.stepNum}>2</span>
-              <span>Medicines &amp; Charges</span>
-            </span>
-            <span className={styles.stepArrow} aria-hidden="true">→</span>
-            <span className={styles.stepPill}>
-              <span className={styles.stepNum}>3</span>
-              <span>Payment &amp; Save</span>
-            </span>
+        <section className={`${styles.section} ${styles.sectionPatient}`}>
+          <div className={styles.sectionHeader}>
+            <div className={styles.sectionTitleGroup}>
+              <span className={styles.sectionBadgeNum}>1</span>
+              <h3 className={styles.sectionTitle}>Patient &amp; Provider</h3>
+            </div>
+            <Link
+              href={`/patients/${patient._id}`}
+              className={styles.historyLink}
+              style={{ marginTop: 0 }}
+            >
+              <span>Open Clinical History</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
           </div>
 
           <div className={styles.metaGrid}>
@@ -964,10 +962,11 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
         </details>
       </section>
 
-      {/* Itemized Medicines & Billing Table */}
-      <section className={styles.section}>
+      {/* Section 2: Itemized Medicines & Billing Table */}
+      <section className={`${styles.section} ${styles.sectionRx}`}>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionBadgeNum}>2</span>
             <Pill size={16} color="#006a6a" aria-hidden="true" />
             <h3 className={styles.sectionTitle}>
               Itemized Bill &amp; Prescriptions
@@ -1384,8 +1383,17 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
         </div>
       </section>
 
-      {/* Invoice Footer: Payment & Ledger Totals (no side box) */}
+      {/* Section 3: Payment & Ledger Totals */}
       <footer className={styles.invoiceFooter}>
+        <div className={styles.footerHeaderBand}>
+          <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionBadgeNum}>3</span>
+            <h3 className={styles.sectionTitle}>Payment &amp; Settlement</h3>
+          </div>
+          <span className={`${styles.pill} ${statusPillClass}`}>
+            {totals.statusLabel}
+          </span>
+        </div>
         <div className={styles.footerSplit}>
           <div className={styles.paymentControls}>
             <div className={styles.fieldGroup}>
