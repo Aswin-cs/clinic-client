@@ -64,6 +64,15 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
   });
   const debouncedApptSearch = useDebounce(apptSearch, 300);
   const apptPickerRef = useRef(null);
+  const sheetTopRef = useRef(null);
+  const sectionPatientRef = useRef(null);
+  const sectionRxRef = useRef(null);
+  const sectionPaymentRef = useRef(null);
+  const scrollToStep = (ref, block = 'start') => {
+    setTimeout(() => {
+      ref.current?.scrollIntoView({ behavior: 'smooth', block });
+    }, 120);
+  };
 
   // VisitRecord state
   const [vitals, setVitals] = useState({
@@ -497,6 +506,25 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
     }
   }
 
+  useEffect(() => {
+    if (!saveMessage && !errorMessage) return undefined;
+    const timer = setTimeout(() => {
+      sheetTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [saveMessage, errorMessage]);
+
+  useEffect(() => {
+    if (!selectedApptId || !initialAppointmentId) return undefined;
+    const timer = setTimeout(() => {
+      sectionPatientRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [selectedApptId, initialAppointmentId]);
+
   const patient = selectedAppt?.patientId;
   const statusPillClass =
     totals.statusLabel === 'Paid'
@@ -506,7 +534,7 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
       : styles.pillRed;
 
   return (
-    <article className={styles.sheet}>
+    <article ref={sheetTopRef} className={styles.sheet}>
       {/* Invoice Top Header */}
       <header className={styles.header}>
         <div className={styles.headerBrand}>
@@ -632,6 +660,7 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
                             setSelectedApptId(appt._id);
                             setSelectedApptCache(appt);
                             setApptPickerOpen(false);
+                            scrollToStep(sectionRxRef, 'start');
                           }}
                           className={`${styles.apptOption} ${
                             active ? styles.apptOptionActive : ''
@@ -734,7 +763,10 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
 
       {/* Section 1: Patient & Provider Info */}
       {patient && (
-        <section className={`${styles.section} ${styles.sectionPatient}`}>
+        <section
+          ref={sectionPatientRef}
+          className={`${styles.section} ${styles.sectionPatient}`}
+        >
           <div className={styles.sectionHeader}>
             <div className={styles.sectionTitleGroup}>
               <span className={styles.sectionBadgeNum}>1</span>
@@ -963,7 +995,10 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
       </section>
 
       {/* Section 2: Itemized Medicines & Billing Table */}
-      <section className={`${styles.section} ${styles.sectionRx}`}>
+      <section
+        ref={sectionRxRef}
+        className={`${styles.section} ${styles.sectionRx}`}
+      >
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleGroup}>
             <span className={styles.sectionBadgeNum}>2</span>
@@ -1384,7 +1419,7 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
       </section>
 
       {/* Section 3: Payment & Ledger Totals */}
-      <footer className={styles.invoiceFooter}>
+      <footer ref={sectionPaymentRef} className={styles.invoiceFooter}>
         <div className={styles.footerHeaderBand}>
           <div className={styles.sectionTitleGroup}>
             <span className={styles.sectionBadgeNum}>3</span>
@@ -1443,7 +1478,10 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
                   />
                   <button
                     type="button"
-                    onClick={() => setAmountPaid(String(totals.grandTotal))}
+                    onClick={() => {
+                      setAmountPaid(String(totals.grandTotal));
+                      scrollToStep(sectionPaymentRef, 'end');
+                    }}
                     disabled={totals.grandTotal === 0 || Number(amountPaid) === totals.grandTotal}
                     className={styles.payFullBtn}
                     title={`Fill full amount ₹${totals.grandTotal}`}
