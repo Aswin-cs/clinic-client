@@ -1695,6 +1695,117 @@
   color: #912018;
 }
 
+/* ==========================================
+   GUIDED STAFF STEP BLOCKS (/booking)
+   ========================================== */
+.bookingHeaderTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stepMiniTrack {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stepDot {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: #e6efed;
+  color: #5a706d;
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.stepDotActive {
+  background-color: #006a6a;
+  color: #ffffff;
+}
+
+.stepDash {
+  width: 14px;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: #cfe0dd;
+}
+
+.stepBlock {
+  scroll-margin-top: 24px;
+  border-radius: 16px;
+  background-color: #f9fcfb;
+  border: 1px solid #d7e5e3;
+  border-left: 4px solid #006a6a;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stepBlockFamily {
+  border-left-color: #0d9488;
+  background-color: #f6fbfa;
+}
+
+.stepBlockForm {
+  border-left-color: #004e4e;
+  background-color: #f4f9f8;
+}
+
+.stepBlockHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2ecea;
+}
+
+.stepBlockNum {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #006a6a;
+  color: #ffffff;
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stepBlockTitle {
+  font-family: var(--font-display), 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #16302f;
+}
+
+.stepHintKey {
+  margin-left: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #4f6462;
+  background-color: #ffffff;
+  border: 1px solid #cddcd9;
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
 .alertToggleChip {
   display: inline-flex;
   align-items: center;

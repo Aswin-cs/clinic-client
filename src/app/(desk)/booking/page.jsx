@@ -147,6 +147,7 @@ export default function BookingPage() {
   const [isDoctorMenuOpen, setIsDoctorMenuOpen] = useState(false);
   const doctorDropdownRef = useRef(null);
   const mobileInputRef = useRef(null);
+  const step2Ref = useRef(null);
   const bookingFormRef = useRef(null);
   const [chiefComplaint, setChiefComplaint] = useState('');
   const [queueAppointments, setQueueAppointments] = useState([]);
@@ -170,6 +171,27 @@ export default function BookingPage() {
     () => doctors.find((d) => d._id === selectedDoctorId) || null,
     [doctors, selectedDoctorId]
   );
+
+  // Auto-scroll smoothly to Step 2 when a mobile number is looked up
+  useEffect(() => {
+    if (!checkedPhone || isAddingMember) return undefined;
+    const timer = setTimeout(() => {
+      step2Ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [checkedPhone, isAddingMember]);
+
+  // Auto-scroll smoothly to Step 3 once OTP is verified & a patient is selected
+  useEffect(() => {
+    if (!isOtpVerified || !selectedPatientId || isAddingMember) return undefined;
+    const timer = setTimeout(() => {
+      bookingFormRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }, 140);
+    return () => clearTimeout(timer);
+  }, [isOtpVerified, selectedPatientId, isAddingMember]);
 
   useEffect(() => {
     if (!isDoctorMenuOpen) return undefined;
@@ -684,15 +706,49 @@ export default function BookingPage() {
         >
           <article className={styles.card}>
             <header className={styles.cardHeader}>
-              <h2 id="booking-heading" className={styles.cardHeading}>
-                Walk-In &amp; Phone Booking
-              </h2>
-              <p className={styles.cardSubheading}>
-                {isAddingMember
-                  ? 'Select a verified family member or complete the new profile on the right.'
-                  : 'Verify family mobile number, select patient profile, and issue a queue token.'}
-              </p>
+              <div className={styles.bookingHeaderTop}>
+                <div>
+                  <h2 id="booking-heading" className={styles.cardHeading}>
+                    Walk-In &amp; Phone Booking
+                  </h2>
+                  <p className={styles.cardSubheading}>
+                    {isAddingMember
+                      ? 'Select a verified family member or complete the new profile on the right.'
+                      : 'Follow steps 1 → 3 to verify mobile, pick patient, and issue a queue token.'}
+                  </p>
+                </div>
+                <div className={styles.stepMiniTrack} aria-hidden="true">
+                  <span className={`${styles.stepDot} ${styles.stepDotActive}`}>
+                    1
+                  </span>
+                  <span className={styles.stepDash} />
+                  <span
+                    className={`${styles.stepDot} ${
+                      checkedPhone ? styles.stepDotActive : ''
+                    }`}
+                  >
+                    2
+                  </span>
+                  <span className={styles.stepDash} />
+                  <span
+                    className={`${styles.stepDot} ${
+                      isOtpVerified && selectedPatientId
+                        ? styles.stepDotActive
+                        : ''
+                    }`}
+                  >
+                    3
+                  </span>
+                </div>
+              </div>
             </header>
+
+            <div className={styles.stepBlock}>
+              <div className={styles.stepBlockHeader}>
+                <span className={styles.stepBlockNum}>1</span>
+                <span className={styles.stepBlockTitle}>Mobile Number Lookup</span>
+                <span className={styles.stepHintKey}>Ctrl + K</span>
+              </div>
 
             {/* Mobile Number Input + Check Number (Default Mode) OR Verified Bar (Supporting Pane Mode) */}
             {isAddingMember ? (
@@ -992,8 +1048,22 @@ export default function BookingPage() {
             )}
 
             {/* Verification & Family Profiles Section */}
+            </div>
+
             {checkedPhone ? (
-              <div className={styles.familySection}>
+              <div
+                ref={step2Ref}
+                className={`${styles.familySection} ${styles.stepBlock} ${styles.stepBlockFamily}`}
+              >
+                <div className={styles.stepBlockHeader}>
+                  <span className={styles.stepBlockNum}>2</span>
+                  <span className={styles.stepBlockTitle}>
+                    OTP Verification &amp; Family Profile
+                  </span>
+                  <span className={styles.slotsCounter}>
+                    {familyMembers.length} / {MAX_FAMILY_SLOTS} Slots
+                  </span>
+                </div>
                 {!isAddingMember ? (
                   <div className={styles.statusRow}>
                     <div className={styles.statusLeft}>
@@ -1364,14 +1434,23 @@ export default function BookingPage() {
             {/* Bottom Booking Form (Disabled while drafting in Supporting Pane or before OTP verification) */}
             <form
               ref={bookingFormRef}
-              className={
+              className={`${styles.stepBlock} ${styles.stepBlockForm} ${
                 isBookingLocked
                   ? styles.bookingFormDisabled
                   : styles.bookingForm
-              }
+              }`}
               onSubmit={handleConfirmBooking}
               noValidate
             >
+              <div className={styles.stepBlockHeader}>
+                <span className={styles.stepBlockNum}>3</span>
+                <span className={styles.stepBlockTitle}>
+                  Complaint, Doctor &amp; Token
+                </span>
+                <span className={styles.stepHintKey}>
+                  {isBookingLocked ? 'Locked until OTP & patient selected' : 'Ctrl + Enter'}
+                </span>
+              </div>
               <div className={styles.bookingFieldsGrid}>
                 <label
                   className={`${styles.fieldGroup} ${styles.complaintField}`}
