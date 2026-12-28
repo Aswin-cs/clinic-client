@@ -29,38 +29,12 @@ import {
 import BillingSideSheet from '@/components/BillingSideSheet';
 import { Skeleton } from '@/components/Skeleton';
 import Snackbar from '@/components/Snackbar';
+import {
+  formatDisplayDate as formatVisitDate,
+  formatIndianPhone,
+  getBillAmounts,
+} from '@/lib/formatters';
 import styles from './history.module.css';
-
-function formatVisitDate(isoDate) {
-  if (!isoDate) return '—';
-  const parsed = new Date(isoDate);
-  if (Number.isNaN(parsed.getTime())) return '—';
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(parsed);
-}
-
-function formatIndianPhone(digits) {
-  if (!digits || digits.length !== 10) return digits || '—';
-  return `${digits.slice(0, 5)} ${digits.slice(5)}`;
-}
-
-function getBillAmounts(bill) {
-  const grandTotal = Number(bill?.grandTotal ?? 0);
-  const paidAmt =
-    bill?.amountPaid !== undefined && bill?.amountPaid !== null
-      ? Number(bill.amountPaid)
-      : bill?.paymentStatus === 'Paid'
-        ? grandTotal
-        : 0;
-  const dueAmt =
-    bill?.dueAmount !== undefined && bill?.dueAmount !== null
-      ? Math.max(0, Number(bill.dueAmount))
-      : Math.max(0, grandTotal - paidAmt);
-  return { grandTotal, paidAmt, dueAmt };
-}
 
 function PatientHistoryContent() {
   const { id: patientId } = useParams();

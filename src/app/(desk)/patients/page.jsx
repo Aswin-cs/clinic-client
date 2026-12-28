@@ -17,29 +17,10 @@ import {
   X,
 } from 'lucide-react';
 import { getBills, searchPatients } from '@/lib/api';
+import { formatIndianPhone, getBillAmounts } from '@/lib/formatters';
 import { PatientCardSkeleton } from '@/components/Skeleton';
 import useDebounce from '@/hooks/useDebounce';
 import styles from './patients.module.css';
-
-function formatIndianPhone(digits) {
-  if (!digits || digits.length !== 10) return digits || '—';
-  return `${digits.slice(0, 5)} ${digits.slice(5)}`;
-}
-
-function getBillAmounts(bill) {
-  const grandTotal = Number(bill?.grandTotal ?? 0);
-  const paidAmt =
-    bill?.amountPaid !== undefined && bill?.amountPaid !== null
-      ? Number(bill.amountPaid)
-      : bill?.paymentStatus === 'Paid'
-        ? grandTotal
-        : 0;
-  const dueAmt =
-    bill?.dueAmount !== undefined && bill?.dueAmount !== null
-      ? Math.max(0, Number(bill.dueAmount))
-      : Math.max(0, grandTotal - paidAmt);
-  return { grandTotal, paidAmt, dueAmt };
-}
 
 function PatientCard({ patient, billingStats, hidePhone = false }) {
   const initial = (patient.fullName || 'P')[0].toUpperCase();

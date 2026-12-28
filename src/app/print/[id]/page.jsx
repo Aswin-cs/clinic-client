@@ -18,22 +18,14 @@ import {
   getVisitByAppointment,
 } from '@/lib/api';
 import { Skeleton } from '@/components/Skeleton';
+import {
+  formatDisplayDate as formatReceiptDate,
+  formatIndianPhone as baseFormatIndianPhone,
+} from '@/lib/formatters';
 import styles from './print.module.css';
 
-function formatReceiptDate(isoDate) {
-  if (!isoDate) return '—';
-  const parsed = new Date(isoDate);
-  if (Number.isNaN(parsed.getTime())) return '—';
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(parsed);
-}
-
 function formatIndianPhone(digits) {
-  if (!digits || digits.length !== 10) return digits || '—';
-  return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  return baseFormatIndianPhone(digits, { withCountryCode: true });
 }
 
 function formatInr(amount) {

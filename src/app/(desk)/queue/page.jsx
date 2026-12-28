@@ -8,15 +8,8 @@ import BillingSideSheet from '@/components/BillingSideSheet';
 import HoldButton from '@/components/HoldButton';
 import { QueueTableRowSkeleton } from '@/components/Skeleton';
 import Snackbar from '@/components/Snackbar';
+import { getTodayIsoDate } from '@/lib/formatters';
 import styles from './queue.module.css';
-
-function getTodayIsoDate() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 function getBucket(status) {
   if (status === 'Completed') return 'completed';

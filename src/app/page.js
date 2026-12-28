@@ -28,6 +28,7 @@ import {
   getMe,
   updateAppointment,
 } from '@/lib/api';
+import { getInitials } from '@/lib/formatters';
 import styles from './page.module.css';
 
 const LAUNCHPAD_ITEMS = [
@@ -113,16 +114,6 @@ const ROLE_GUIDE = [
     Icon: Headset,
   },
 ];
-
-function getInitials(name = '') {
-  return name
-    .replace(/^Dr\.?\s*/i, '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('') || 'DR';
-}
 
 function getStatusClass(status) {
   if (status === 'In-Consultation') return styles.statusConsult;
@@ -698,7 +689,7 @@ export default function Home() {
                   <div key={doc._id} className={styles.doctorRow}>
                     <div className={styles.doctorLeft}>
                       <span className={styles.doctorAvatar} aria-hidden="true">
-                        {getInitials(doc.name)}
+                        {getInitials(doc.name, 'DR', { stripDoctorPrefix: true })}
                       </span>
                       <div>
                         <p className={styles.doctorName}>{doc.name}</p>

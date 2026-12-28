@@ -44,6 +44,10 @@ import {
 } from '@/components/Skeleton';
 import Snackbar from '@/components/Snackbar';
 import useDebounce from '@/hooks/useDebounce';
+import {
+  formatIndianPhone as formatIndianMobile,
+  getTodayIsoDate,
+} from '@/lib/formatters';
 import styles from './booking.module.css';
 
 const MAX_FAMILY_SLOTS = 4;
@@ -79,11 +83,6 @@ function normalizePhone(raw) {
   return digits.slice(0, 10);
 }
 
-function formatIndianMobile(digits) {
-  if (!digits || digits.length !== 10) return digits;
-  return `${digits.slice(0, 5)} ${digits.slice(5)}`;
-}
-
 function renderHighlightedPhone(phone, queryDigits, highlightClass) {
   const digits = normalizePhone(phone);
   if (!queryDigits || !digits.includes(queryDigits)) {
@@ -100,14 +99,6 @@ function renderHighlightedPhone(phone, queryDigits, highlightClass) {
       {after}
     </>
   );
-}
-
-function getTodayIsoDate() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
 }
 
 export default function BookingPage() {

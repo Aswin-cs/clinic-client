@@ -23,47 +23,6 @@
   min-width: 0;
 }
 
-.icon {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  vertical-align: middle;
-  overflow: hidden;
-  -webkit-font-feature-settings: 'liga';
-  font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
-  user-select: none;
-}
-
-.iconFilled {
-  font-variation-settings: 'FILL' 1;
-}
-
-.iconSm {
-  font-size: 14px;
-}
-
-.iconBase {
-  font-size: 16px;
-}
-
-.iconLg {
-  font-size: 18px;
-}
-
-.iconMd {
-  font-size: 20px;
-}
-
 .tabular {
   font-variant-numeric: tabular-nums;
 }

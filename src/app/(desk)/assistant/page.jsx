@@ -30,6 +30,7 @@ import {
 import useDebounce from '@/hooks/useDebounce';
 import AiThinkingIndicator from '@/components/AiThinkingIndicator';
 import { playCompletionChime } from '@/lib/sound';
+import { getInitials } from '@/lib/formatters';
 import {
   askAssistant,
   getAssistantStatus,
@@ -73,17 +74,6 @@ const SCOPED_MODELS = [
   { name: 'Bill', Icon: ReceiptIndianRupee },
   { name: 'Doctor', Icon: Stethoscope },
 ];
-
-function getInitials(name = '') {
-  return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() || '')
-      .join('') || 'PT'
-  );
-}
 
 function extractActiveMention(text, cursorPos) {
   const beforeCursor = text.slice(0, cursorPos);

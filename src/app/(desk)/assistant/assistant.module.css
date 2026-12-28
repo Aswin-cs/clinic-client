@@ -384,15 +384,6 @@
   padding: 24px 20px 18px;
 }
 
-.feedScroll::-webkit-scrollbar {
-  width: 6px;
-}
-
-.feedScroll::-webkit-scrollbar-thumb {
-  background-color: #cddbd9;
-  border-radius: 9999px;
-}
-
 .feedInner {
   max-width: 780px;
   margin: 0 auto;

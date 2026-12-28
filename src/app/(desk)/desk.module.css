@@ -30,31 +30,6 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.icon {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  vertical-align: middle;
-  overflow: hidden;
-  -webkit-font-feature-settings: 'liga';
-  font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
-  user-select: none;
-}
-
-.iconFilled {
-  font-variation-settings: 'FILL' 1;
-}
-
 /* Left M3 Navigation Rail */
 .navRail {
   width: 100%;
