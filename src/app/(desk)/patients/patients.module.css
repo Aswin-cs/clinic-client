@@ -1088,3 +1088,8 @@
   border-color: #fecaca;
   color: #991b1b;
 }
+
+.viewToggleHidden {
+  visibility: hidden;
+  pointer-events: none;
+}

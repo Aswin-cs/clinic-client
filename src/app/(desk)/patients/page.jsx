@@ -607,36 +607,39 @@ export default function PatientsPage() {
               </button>
             </div>
 
-            {filterMode !== 'family' && (
-              <div
-                className={styles.viewToggle}
-                role="group"
-                aria-label="Display layout"
+            <div
+              className={`${styles.viewToggle} ${
+                filterMode === 'family' ? styles.viewToggleHidden : ''
+              }`}
+              role="group"
+              aria-label="Display layout"
+              aria-hidden={filterMode === 'family'}
+            >
+              <button
+                type="button"
+                tabIndex={filterMode === 'family' ? -1 : 0}
+                onClick={() => setViewMode('grid')}
+                aria-pressed={viewMode === 'grid'}
+                title="Card Grid View"
+                className={`${styles.viewBtn} ${
+                  viewMode === 'grid' ? styles.viewBtnActive : ''
+                }`}
               >
-                <button
-                  type="button"
-                  onClick={() => setViewMode('grid')}
-                  aria-pressed={viewMode === 'grid'}
-                  title="Card Grid View"
-                  className={`${styles.viewBtn} ${
-                    viewMode === 'grid' ? styles.viewBtnActive : ''
-                  }`}
-                >
-                  <LayoutGrid size={15} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('table')}
-                  aria-pressed={viewMode === 'table'}
-                  title="Compact Table View"
-                  className={`${styles.viewBtn} ${
-                    viewMode === 'table' ? styles.viewBtnActive : ''
-                  }`}
-                >
-                  <List size={15} aria-hidden="true" />
-                </button>
-              </div>
-            )}
+                <LayoutGrid size={15} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                tabIndex={filterMode === 'family' ? -1 : 0}
+                onClick={() => setViewMode('table')}
+                aria-pressed={viewMode === 'table'}
+                title="Compact Table View"
+                className={`${styles.viewBtn} ${
+                  viewMode === 'table' ? styles.viewBtnActive : ''
+                }`}
+              >
+                <List size={15} aria-hidden="true" />
+              </button>
+            </div>
 
             <button
               type="button"
