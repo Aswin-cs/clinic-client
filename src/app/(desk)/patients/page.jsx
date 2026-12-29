@@ -259,7 +259,8 @@ function PatientsTable({ list, billingByPatient }) {
 export default function PatientsPage() {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query, 300);
-  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'family' | 'partial'
+  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'family' | 'dues'
+  const [partialOnly, setPartialOnly] = useState(false);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
   const [patients, setPatients] = useState([]);
   const [bills, setBills] = useState([]);
@@ -281,7 +282,7 @@ export default function PatientsPage() {
 
       if (e.key === '1') setFilterMode('all');
       else if (e.key === '2') setFilterMode('family');
-      else if (e.key === '3') setFilterMode('partial');
+      else if (e.key === '3') setFilterMode('dues');
     };
 
     window.addEventListener('keydown', handleKey);
@@ -375,9 +376,14 @@ export default function PatientsPage() {
     return map;
   }, [bills]);
 
-  const partialPatients = useMemo(
-    () => patients.filter((p) => billingByPatient.get(p._id)?.hasPartial),
+  const duePatients = useMemo(
+    () => patients.filter((p) => Number(billingByPatient.get(p._id)?.totalDue ?? 0) > 0),
     [patients, billingByPatient]
+  );
+
+  const partialDuePatients = useMemo(
+    () => duePatients.filter((p) => billingByPatient.get(p._id)?.hasPartial),
+    [duePatients, billingByPatient]
   );
 
   const familyGroups = useMemo(() => {
@@ -417,7 +423,12 @@ export default function PatientsPage() {
     return sum;
   }, [patients, billingByPatient]);
 
-  const visibleList = filterMode === 'partial' ? partialPatients : patients;
+  const visibleList =
+    filterMode === 'dues'
+      ? partialOnly
+        ? partialDuePatients
+        : duePatients
+      : patients;
 
   return (
     <div className={styles.container}>
@@ -447,8 +458,8 @@ export default function PatientsPage() {
               <span className={styles.statVal}>{familyGroups.length}</span>
             </div>
             <div className={styles.statTile}>
-              <span className={styles.statLabel}>Partial</span>
-              <span className={styles.statVal}>{partialPatients.length}</span>
+              <span className={styles.statLabel}>Dues</span>
+              <span className={styles.statVal}>{duePatients.length}</span>
             </div>
             <div
               className={`${styles.statTile} ${
@@ -533,20 +544,20 @@ export default function PatientsPage() {
 
               <button
                 type="button"
-                aria-pressed={filterMode === 'partial'}
-                onClick={() => setFilterMode('partial')}
+                aria-pressed={filterMode === 'dues'}
+                onClick={() => setFilterMode('dues')}
                 className={`${styles.filterTab} ${
-                  filterMode === 'partial' ? styles.filterTabActive : ''
+                  filterMode === 'dues' ? styles.filterTabActive : ''
                 }`}
               >
                 <Wallet size={13} aria-hidden="true" />
-                <span>Partial</span>
+                <span>Dues</span>
                 <span
                   className={`${styles.tabCount} ${
-                    partialPatients.length > 0 ? styles.tabCountWarn : ''
+                    duePatients.length > 0 ? styles.tabCountWarn : ''
                   }`}
                 >
-                  {partialPatients.length}
+                  {duePatients.length}
                 </span>
               </button>
             </div>
@@ -592,6 +603,46 @@ export default function PatientsPage() {
 
       {/* Scrollable Directory Results */}
       <div className={styles.resultsScroll}>
+        {filterMode === 'dues' && !isLoading && (
+          <div className={styles.duesFilterBar}>
+            <div className={styles.duesFilterInfo}>
+              <Wallet size={15} color="#b45309" aria-hidden="true" />
+              <span>
+                Showing <strong>{visibleList.length}</strong>{' '}
+                {partialOnly ? 'partial payment' : 'pending due'}{' '}
+                {visibleList.length === 1 ? 'patient' : 'patients'}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={partialOnly}
+              onClick={() => setPartialOnly((prev) => !prev)}
+              className={`${styles.partialToggleBtn} ${
+                partialOnly ? styles.partialToggleBtnOn : ''
+              }`}
+            >
+              <span
+                className={`${styles.toggleTrack} ${
+                  partialOnly ? styles.toggleTrackOn : ''
+                }`}
+                aria-hidden="true"
+              >
+                <span
+                  className={`${styles.toggleThumb} ${
+                    partialOnly ? styles.toggleThumbOn : ''
+                  }`}
+                />
+              </span>
+              <span>Partial</span>
+              <span className={styles.toggleCount}>
+                {partialDuePatients.length}
+              </span>
+            </button>
+          </div>
+        )}
+
         {isLoading ? (
           <div className={styles.grid} role="status" aria-label="Loading patients">
             <PatientCardSkeleton count={6} />
@@ -677,18 +728,22 @@ export default function PatientsPage() {
         ) : visibleList.length === 0 ? (
           <div className={styles.emptyBox}>
             <p className={styles.emptyTitle}>
-              {filterMode === 'partial' && billsUnavailable
+              {filterMode === 'dues' && billsUnavailable
                 ? 'Sign in required'
-                : filterMode === 'partial'
+                : filterMode === 'dues' && partialOnly
                   ? 'No partial payments found'
-                  : 'No matching patient profiles'}
+                  : filterMode === 'dues'
+                    ? 'No pending dues found'
+                    : 'No matching patient profiles'}
             </p>
             <p>
-              {filterMode === 'partial' && billsUnavailable
+              {filterMode === 'dues' && billsUnavailable
                 ? 'Please sign in at /login to view patient billing balances.'
-                : filterMode === 'partial'
-                  ? 'All active bills are either fully settled or pending initial payment.'
-                  : 'Try searching by another name, UHID, or 10-digit mobile number.'}
+                : filterMode === 'dues' && partialOnly
+                  ? 'Toggle off Partial to see all patients with unpaid balances.'
+                  : filterMode === 'dues'
+                    ? 'All active patient bills are fully settled.'
+                    : 'Try searching by another name, UHID, or 10-digit mobile number.'}
             </p>
           </div>
         ) : viewMode === 'table' ? (

@@ -20,13 +20,9 @@ import {
 import { Skeleton } from '@/components/Skeleton';
 import {
   formatDisplayDate as formatReceiptDate,
-  formatIndianPhone as baseFormatIndianPhone,
+  formatIndianPhone,
 } from '@/lib/formatters';
 import styles from './print.module.css';
-
-function formatIndianPhone(digits) {
-  return baseFormatIndianPhone(digits, { withCountryCode: true });
-}
 
 function formatInr(amount) {
   return `₹${Number(amount || 0).toLocaleString('en-IN', {
@@ -443,7 +439,7 @@ function PrintInvoiceContent() {
                   <div className={styles.metaRow}>
                     <dt className={styles.metaTerm}>Mobile</dt>
                     <dd className={styles.metaValMono}>
-                      {formatIndianPhone(patient?.phone)}
+                      {formatIndianPhone(patient?.phone, { withCountryCode: true })}
                     </dd>
                   </div>
                 </dl>

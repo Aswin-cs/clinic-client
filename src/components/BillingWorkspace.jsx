@@ -813,13 +813,6 @@ function BillingWorkspaceInner({ initialAppointmentId = '' }) {
                   ))}
                 </div>
               )}
-              <Link
-                href={`/patients/${patient._id}`}
-                className={styles.historyLink}
-              >
-                <span>Open Clinical History</span>
-                <ArrowUpRight size={13} aria-hidden="true" />
-              </Link>
             </div>
 
             <div className={styles.metaCard}>

@@ -30,7 +30,7 @@ import {
   getMe,
   updateAppointment,
 } from '@/lib/api';
-import { getInitials } from '@/lib/formatters';
+import { getInitials, getTodayIsoDate } from '@/lib/formatters';
 import styles from './page.module.css';
 
 const WORKSPACE_MODULES = [
@@ -175,7 +175,7 @@ export default function Home() {
         month: 'short',
         year: 'numeric',
       }).format(now);
-      const isoDate = now.toISOString().slice(0, 10);
+      const isoDate = getTodayIsoDate();
 
       try {
         const [meRes, docRes, apptRes] = await Promise.allSettled([
