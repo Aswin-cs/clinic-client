@@ -117,6 +117,40 @@
   color: var(--on-surface-variant);
 }
 
+.railAuthGroup {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.railAuthBtn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.railAuthBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.railLogoutPill {
+  color: #8c1d18;
+}
+
+.railAuthBtn:hover:not(:disabled) .railLogoutPill {
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.railLogoutLabel {
+  color: #8c1d18;
+}
+
 /* Main Shell Column */
 .mainColumn {
   flex: 1;
@@ -249,11 +283,17 @@
 @media (min-width: 768px) {
   .shell {
     flex-direction: row;
+    padding-left: 80px;
   }
 
   .navRail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
     width: 80px;
-    min-height: 100vh;
+    height: 100vh;
+    overflow-y: auto;
     border-bottom: 0;
     border-right: 1px solid rgba(190, 201, 200, 0.6);
     flex-direction: column;
@@ -275,5 +315,14 @@
 
   .railItem {
     width: 100%;
+  }
+
+  .railAuthGroup {
+    margin-top: auto;
+    flex-direction: column;
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid rgba(190, 201, 200, 0.55);
+    gap: 12px;
   }
 }
