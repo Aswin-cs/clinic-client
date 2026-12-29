@@ -73,6 +73,40 @@ export function searchPatients(search = '', { page = 1, limit } = {}) {
   return apiFetch(`/clinic/patients${qs ? `?${qs}` : ''}`);
 }
 
+export async function exportPatientsExcel({
+  search = '',
+  filter = 'all',
+  partialOnly = false,
+} = {}) {
+  const params = new URLSearchParams();
+  if (search.trim()) params.set('search', search.trim());
+  if (filter) params.set('filter', filter);
+  if (partialOnly) params.set('partialOnly', 'true');
+  const qs = params.toString();
+
+  const response = await fetch(
+    `${API_BASE_URL}/clinic/patients/export${qs ? `?${qs}` : ''}`,
+    { credentials: 'include' }
+  );
+
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    const error = new Error(
+      errData.message || `Export failed (${response.status})`
+    );
+    error.status = response.status;
+    throw error;
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const filename =
+    match?.[1] || `patients-export-${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+  return { blob, filename };
+}
+
 export function getVisitByAppointment(appointmentId) {
   return apiFetch(`/clinic/visits/${appointmentId}`);
 }

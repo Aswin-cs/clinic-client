@@ -7,16 +7,18 @@ import {
   ArrowRight,
   CalendarPlus,
   CheckCircle2,
+  FileSpreadsheet,
   Home,
   LayoutGrid,
   List,
+  Loader2,
   Search,
   Smartphone,
   Users,
   Wallet,
   X,
 } from 'lucide-react';
-import { getBills, searchPatients } from '@/lib/api';
+import { exportPatientsExcel, getBills, searchPatients } from '@/lib/api';
 import { formatIndianPhone, getBillAmounts } from '@/lib/formatters';
 import { PatientCardSkeleton } from '@/components/Skeleton';
 import useDebounce from '@/hooks/useDebounce';
@@ -266,6 +268,8 @@ export default function PatientsPage() {
   const [bills, setBills] = useState([]);
   const [billsUnavailable, setBillsUnavailable] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState(null);
   const searchInputRef = useRef(null);
 
   // Shortcuts: Ctrl+K (focus search), 1-3 (switch filter tabs)
@@ -337,6 +341,47 @@ export default function PatientsPage() {
       setPatients([]);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    setExportNotice({
+      type: 'loading',
+      text: 'Preparing Excel sheet…',
+    });
+    try {
+      const { blob, filename } = await exportPatientsExcel({
+        search: query,
+        filter: filterMode,
+        partialOnly: filterMode === 'dues' && partialOnly,
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setExportNotice({
+        type: 'success',
+        text: `Downloaded ${filename}`,
+      });
+    } catch (err) {
+      setExportNotice({
+        type: 'error',
+        text:
+          err?.status === 401
+            ? 'Please sign in at /login to export Excel.'
+            : err?.message || 'Could not generate Excel file.',
+      });
+    } finally {
+      setIsExporting(false);
+      setTimeout(() => {
+        setExportNotice((curr) => (curr?.type === 'loading' ? curr : null));
+      }, 3200);
     }
   };
 
@@ -593,6 +638,25 @@ export default function PatientsPage() {
               </div>
             )}
 
+            <button
+              type="button"
+              onClick={handleExportExcel}
+              disabled={isExporting}
+              className={styles.exportExcelBtn}
+              title="Export current patient view to Excel (.xlsx)"
+            >
+              {isExporting ? (
+                <Loader2
+                  size={15}
+                  className={styles.spinIcon}
+                  aria-hidden="true"
+                />
+              ) : (
+                <FileSpreadsheet size={15} aria-hidden="true" />
+              )}
+              <span>{isExporting ? 'Preparing…' : 'Export Excel'}</span>
+            </button>
+
             <Link href="/booking" className={styles.newBookingBtn}>
               <CalendarPlus size={15} aria-hidden="true" />
               <span>New Booking</span>
@@ -603,6 +667,33 @@ export default function PatientsPage() {
 
       {/* Scrollable Directory Results */}
       <div className={styles.resultsScroll}>
+        {exportNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`${styles.exportToast} ${
+              exportNotice.type === 'error'
+                ? styles.exportToastError
+                : exportNotice.type === 'success'
+                  ? styles.exportToastSuccess
+                  : styles.exportToastLoading
+            }`}
+          >
+            {exportNotice.type === 'loading' ? (
+              <Loader2
+                size={15}
+                className={styles.spinIcon}
+                aria-hidden="true"
+              />
+            ) : exportNotice.type === 'success' ? (
+              <CheckCircle2 size={15} aria-hidden="true" />
+            ) : (
+              <AlertTriangle size={15} aria-hidden="true" />
+            )}
+            <span>{exportNotice.text}</span>
+          </div>
+        )}
+
         {filterMode === 'dues' && !isLoading && (
           <div className={styles.duesFilterBar}>
             <div className={styles.duesFilterInfo}>
