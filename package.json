@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test tests/formatters.test.mjs tests/api.test.mjs tests/sound.test.mjs"
   },
   "dependencies": {
     "html2canvas": "^1.4.1",
