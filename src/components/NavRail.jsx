@@ -35,6 +35,7 @@ export default function NavRail() {
 
   const isLoginActive = pathname === '/login';
 
+  // Fetch session once on mount rather than on every desk tab navigation
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -52,7 +53,7 @@ export default function NavRail() {
     return () => {
       cancelled = true;
     };
-  }, [pathname]);
+  }, []);
 
   async function handleLogout() {
     if (loggingOut) return;

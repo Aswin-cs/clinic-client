@@ -293,20 +293,36 @@ export default function PatientsPage() {
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
+  // Load bills once on mount (independent of patient search query)
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const [patientsRes, billsRes] = await Promise.all([
-          searchPatients(debouncedQuery),
-          getBills().catch(() => {
-            if (!cancelled) setBillsUnavailable(true);
-            return { bills: [] };
-          }),
-        ]);
+        const billsRes = await getBills();
+        if (!cancelled) {
+          setBills(billsRes?.bills || []);
+        }
+      } catch {
+        if (!cancelled) {
+          setBillsUnavailable(true);
+          setBills([]);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Re-fetch only patients when the debounced search query changes
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const patientsRes = await searchPatients(debouncedQuery);
         if (!cancelled) {
           setPatients(patientsRes?.patients || []);
-          setBills(billsRes?.bills || []);
         }
       } catch {
         if (!cancelled) {
@@ -328,15 +344,8 @@ export default function PatientsPage() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const [patientsRes, billsRes] = await Promise.all([
-        searchPatients(query),
-        getBills().catch(() => {
-          setBillsUnavailable(true);
-          return { bills: [] };
-        }),
-      ]);
+      const patientsRes = await searchPatients(query);
       setPatients(patientsRes?.patients || []);
-      setBills(billsRes?.bills || []);
     } catch {
       setPatients([]);
     } finally {
